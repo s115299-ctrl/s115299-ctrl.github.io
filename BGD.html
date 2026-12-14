@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>亞洲父母養育模擬器</title>
+  <title>來當亞洲父母吧</title>
   <style>
     body {
       font-family: "Noto Sans TC", sans-serif;
@@ -31,6 +31,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       margin-bottom: 16px;
     }
 
@@ -40,7 +41,8 @@
       font-weight: bold;
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
+      white-space: nowrap;
     }
 
     .stats {
@@ -86,7 +88,7 @@
       padding: 14px;
       border-radius: 10px;
       margin-bottom: 18px;
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
     .choices {
@@ -103,7 +105,7 @@
       border-radius: 10px;
       font-size: 0.95rem;
       cursor: pointer;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     button.choice-btn:hover {
@@ -116,6 +118,7 @@
       font-size: 0.9rem;
       color: #374151;
       min-height: 20px;
+      line-height: 1.5;
     }
 
     .restart-btn {
@@ -134,14 +137,14 @@
 <body>
   <div class="app">
     <div class="header">
-      <h2 style="margin:0; font-size:1.25rem;">🥢 亞洲父母養育模擬器</h2>
-      <span id="stageText" class="stage-badge">國小階段</span>
+      <h1 style="margin:0; font-size:1.25rem;">🥢 來當亞洲父母吧</h1>
+      <span id="stageText" class="stage-badge">高中日常</span>
     </div>
 
     <div class="stats">
       <div class="stat-item">
         <div class="stat-label">
-          <span>📚 學業成績</span>
+          <span>📚 學業期待</span>
           <span id="studyVal">50</span>
         </div>
         <div class="bar-bg"><div id="studyBar" class="bar-fill study-fill" style="width:50%"></div></div>
@@ -149,7 +152,7 @@
 
       <div class="stat-item">
         <div class="stat-label">
-          <span>🌱 生活與身心</span>
+          <span>🌱 身心狀態</span>
           <span id="lifeVal">50</span>
         </div>
         <div class="bar-bg"><div id="lifeBar" class="bar-fill life-fill" style="width:50%"></div></div>
@@ -157,7 +160,7 @@
 
       <div class="stat-item">
         <div class="stat-label">
-          <span>💛 親子關係</span>
+          <span>💛 親子默契</span>
           <span id="bondVal">50</span>
         </div>
         <div class="bar-bg"><div id="bondBar" class="bar-fill bond-fill" style="width:50%"></div></div>
@@ -167,71 +170,92 @@
     <div id="sceneBox" class="scene-box"></div>
     <div id="choicesBox" class="choices"></div>
     <div id="feedbackBox" class="feedback"></div>
-    <button id="restartBtn" class="restart-btn" type="button">重新開始養育</button>
+    <button id="restartBtn" class="restart-btn" type="button">再當一次亞洲父母</button>
   </div>
 
   <script>
     const events = [
       {
-        stage: "國小階段",
-        text: "段考前夕，孩子寫完作業想看半小時卡通，桌上還放著沒寫完的補充教材。你會怎麼做？",
+        stage: "高中日常",
+        text: "晚上十一點，你經過高中生房間，發現門縫透出光，隱約聽到手機音效聲，明天還有早自習小考。",
         choices: [
           {
-            label: "「先寫完兩頁評量再去玩，考不好怎麼辦？」",
-            delta: { study: 15, life: -10, bond: -10 },
-            note: "孩子乖乖寫完了，但眉頭深鎖。"
+            label: "「都幾點了還在滑手機？手機拿出來放客廳，明天沒精神怎麼辦！」",
+            delta: { study: 15, life: -10, bond: -15 },
+            note: "手機被收走了，房間安靜下來，但氣氛有點緊繃。"
           },
           {
-            label: "「先休息 30 分鐘，等一下我們一起檢討錯題。」",
-            delta: { study: 5, life: 10, bond: 10 },
-            note: "孩子放鬆了一下，也願意坐下來聽你講解。"
+            label: "「敲門問問是不是在查資料或放鬆一下，順便切盤水果提醒早點睡。」",
+            delta: { study: 5, life: 10, bond: 15 },
+            note: "高中生愣了一下，放下手機跟你聊了幾句再準備睡覺。"
           },
           {
-            label: "「反正才國小，開心長大就好，書不用太拼。」",
-            delta: { study: -10, life: 15, bond: 5 },
-            note: "今天氣氛很歡樂，不過數學進度有點落後。"
+            label: "「算了，高中生自己要有時間觀念，熬夜考差是自己的事。」",
+            delta: { study: -10, life: 5, bond: 5 },
+            note: "你選擇放手讓對方承擔，心裡卻還是有點在意。"
           }
         ]
       },
       {
-        stage: "國中階段",
-        text: "孩子說想參加社團或畫畫，但隔壁鄰居的小孩已經開始上會考衝刺班了。",
+        stage: "段考與比較",
+        text: "段考成績單寄回家，數學考得比預期低，親戚群組剛好有人貼出自家小孩考滿分的 bragging 訊息。",
         choices: [
           {
-            label: "「社團以後大學再玩，現在先報衝刺班比較保險！」",
-            delta: { study: 20, life: -15, bond: -15 },
-            note: "成績單變漂亮了，但晚餐時間變得很安靜。"
+            label: "「你看人家怎麼念的？這題這麼基本怎麼會錯，寒假排家教班！」",
+            delta: { study: 20, life: -15, bond: -20 },
+            note: "你覺得是為了對方好，但高中生低著頭一句話都不想說。"
           },
           {
-            label: "「保留一個興趣，每週排一天運動或畫畫調劑身心。」",
-            delta: { study: 5, life: 15, bond: 10 },
-            note: "孩子在忙碌中找到了喘息的出口。"
-          },
-          {
-            label: "「你想去就去吧，成績隨緣，不要給自己太大壓力。」",
-            delta: { study: -15, life: 10, bond: 10 },
-            note: "關係很融洽，但模擬考成績讓你有點捏把冷汗。"
-          }
-        ]
-      },
-      {
-        stage: "高中與升學",
-        text: "面對未來科系選擇，孩子想走冷門但熱愛的領域，你心裡卻擔心出路與穩定度。",
-        choices: [
-          {
-            label: "「聽爸媽的，選熱門科系才有穩定薪水，以後會感謝我。」",
-            delta: { study: 10, life: -15, bond: -20 },
-            note: "升學目標很明確，但孩子心裡似乎關上了一扇門。"
-          },
-          {
-            label: "「一起查出路與風險，訂出兼顧興趣與現實的計畫。」",
+            label: "「先一起看錯在哪裡，不跟別人比，下次把會的題目穩穩拿下來。」",
             delta: { study: 10, life: 10, bond: 15 },
-            note: "你們一起做了功課，討論出折衷又踏實的方向。"
+            note: "你們一起找出粗心與觀念盲點，壓力稍微小了一點。"
           },
           {
-            label: "「你的人生你自己決定，只要平安健康就好。」",
+            label: "「考不好就算了啦，高中成績又不是一切，開心就好。」",
+            delta: { study: -15, life: 15, bond: 10 },
+            note: "當下沒吵架，但你心裡還是隱約擔心升學進度。"
+          }
+        ]
+      },
+      {
+        stage: "社團與活動",
+        text: "高中生興奮地說社團成果發表快到了，週末想留校排練，但你原本排了家族聚餐或補習進度。",
+        choices: [
+          {
+            label: "「活動只是好玩而已，升學比較重要，週末還是乖乖去補習或聚餐。」",
+            delta: { study: 15, life: -15, bond: -15 },
+            note: "行程照表操課，但高中生臉上的光芒明顯暗了下來。"
+          },
+          {
+            label: "「協調看看能不能排練半天、另一半時間兼顧，聽聽對方的想法。」",
+            delta: { study: 5, life: 15, bond: 15 },
+            note: "你們找到了折衷辦法，高中生也很感謝你願意聽他說。"
+          },
+          {
+            label: "「社團的事你自己安排，反正家裡行程我再想辦法調整。」",
             delta: { study: -5, life: 15, bond: 10 },
-            note: "孩子感到被信任，但也得自己承擔更多摸索。"
+            note: "高中生很開心能投入喜歡的事，你則默默吞下行程調整的麻煩。"
+          }
+        ]
+      },
+      {
+        stage: "升學與未來",
+        text: "面臨選填志願與未來方向，高中生想念有興趣但出路較冷門的科系，你擔心畢業後不好找工作。",
+        choices: [
+          {
+            label: "「聽爸媽過來人的建議，選熱門科系才有飯吃，興趣可以當副業！」",
+            delta: { study: 15, life: -15, bond: -20 },
+            note: "志願表填得很穩健，但你們之間的對話也變得客套又疏離。"
+          },
+          {
+            label: "「一起查課程內容、未來出路與風險，尊重決定但也一起做功課。」",
+            delta: { study: 10, life: 10, bond: 15 },
+            note: "雖然還有未知數，但你們站在同一陣線一起面對選擇。"
+          },
+          {
+            label: "「你的人生你自己負責，只要走得正、平安健康，爸媽都支持。」",
+            delta: { study: -5, life: 15, bond: 10 },
+            note: "高中生得到了很大的自由，也開始練習為自己的選擇負責。"
           }
         ]
       }
@@ -259,24 +283,24 @@
     }
 
     function showEnding() {
-      stageText.textContent = "成年結局";
+      stageText.textContent = "家庭回顧";
       choicesBox.innerHTML = "";
 
       let title = "";
       let desc = "";
 
       if (stats.study >= 70 && stats.bond < 40) {
-        title = "🎓 亮眼履歷但疏離的家";
-        desc = "孩子考上了好學校與好工作，成就令人稱羨，但逢年過節總覺得少了幾句真心話。";
+        title = "📋 高標嚴格但沈默的餐桌";
+        desc = "你用盡全力替高中生鋪好最保險的路，成績與規劃都很亮眼，但彼此卻越來越少說心裡話。";
       } else if (stats.bond >= 70 && stats.life >= 65) {
-        title = "🌿 溫暖平衡的幸福人生";
-        desc = "孩子懂得照顧自己，也願意與家人分享喜怒哀樂，走出了屬於自己的節奏。";
+        title = "🌱 互相理解的亞洲家庭";
+        desc = "雖然偶爾還是會有意見不同的時候，但你們願意傾聽與溝通，在現實與夢想之間走出了自己的節奏。";
       } else if (stats.life >= 70 && stats.study < 40) {
-        title = "🎨 自由奔放的追夢人";
-        desc = "孩子充滿熱情與生活感，雖然起步時跌跌撞撞，但始終保有一顆不怕重來的 coração（心）。";
+        title = "🎸 自由呼吸的青春主場";
+        desc = "你給了高中生很大的空間去喘息與摸索，雖然少了傳統升學壓力，但每一步都走得自在真實。";
       } else {
-        title = "⚖️ 邊走邊修補的日常";
-        desc = "養育沒有標準答案，有爭執也有和解，你們都在學習成為更好的彼此。";
+        title = "☕ 在愛與拉扯中學習的日常";
+        desc = "當亞洲父母從來不是一件簡單的事，有擔心、有退讓也有磨合，你們都在這段高中歲月裡一起長大。";
       }
 
       sceneBox.innerHTML = `<strong>${title}</strong><br><br>${desc}`;
@@ -322,3 +346,4 @@
   </script>
 </body>
 </html>
+
