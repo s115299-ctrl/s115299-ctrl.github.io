@@ -30,6 +30,49 @@
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
+    /* 動畫跳出的通知框 */
+    .alert-banner {
+      display: none;
+      background: #3b1116;
+      border: 1px solid #ef4444;
+      border-left: 5px solid #ef4444;
+      color: #fecaca;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      box-shadow: 0 8px 24px rgba(185, 28, 28, 0.35);
+    }
+
+    .alert-banner.show {
+      display: block;
+      animation: popIn 0.42s cubic-bezier(0.22, 1.28, 0.36, 1);
+    }
+
+    .alert-title {
+      display: block;
+      font-weight: bold;
+      color: #f87171;
+      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.92);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(3px) scale(1.02);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
     /* 身心狀態低於 35 時的壓迫感動畫 */
     .app.dread-mode {
       animation: subtleTremor 3.2s infinite ease-in-out, redPulse 1.8s infinite alternate;
@@ -209,6 +252,11 @@
 </head>
 <body>
   <div id="appCard" class="app">
+    <div id="alertBanner" class="alert-banner">
+      <span id="alertTitle" class="alert-title">⚠️ 狀態警示</span>
+      <span id="alertText"></span>
+    </div>
+
     <div class="header">
       <h1 style="margin:0; font-size:1.25rem; letter-spacing:0.04em;">🕯️ 來當亞洲父母吧</h1>
       <span id="stageText" class="stage-badge">晚自習・23:40</span>
@@ -340,6 +388,9 @@
     let warnedCritical = false;
 
     const appCard = document.getElementById("appCard");
+    const alertBanner = document.getElementById("alertBanner");
+    const alertTitle = document.getElementById("alertTitle");
+    const alertText = document.getElementById("alertText");
     const stageText = document.getElementById("stageText");
     const sceneBox = document.getElementById("sceneBox");
     const choicesBox = document.getElementById("choicesBox");
@@ -350,22 +401,43 @@
       return Math.max(0, Math.min(100, val));
     }
 
+    function showBanner(title, message) {
+      alertTitle.textContent = title;
+      alertText.textContent = message;
+      alertBanner.classList.remove("show");
+      void alertBanner.offsetWidth;
+      alertBanner.classList.add("show");
+    }
+
+    function hideBanner() {
+      alertBanner.classList.remove("show");
+    }
+
     function updateDreadEffect(isEnding = false) {
       appCard.classList.remove("dread-mode", "critical-dread");
-      if (isEnding) return;
+      if (isEnding) {
+        hideBanner();
+        return;
+      }
 
       if (stats.life <= 15) {
         appCard.classList.add("critical-dread");
         if (!warnedCritical) {
           warnedCritical = true;
           warnedDread = true;
-          alert(`⚠️ 警告：孩子的身心狀態已掉到 ${stats.life}！\n\n房間裡的空氣變得沉重，孩子幾乎快撐不住了……`);
+          showBanner(
+            `🚨 嚴重警示（身心狀態：${stats.life}）`,
+            "紅框劇烈晃動了——孩子的眼神已經失去焦距，再繼續施壓恐怕會逼到崩潰。"
+          );
         }
       } else if (stats.life < 35) {
         appCard.classList.add("dread-mode");
         if (!warnedDread) {
           warnedDread = true;
-          alert(`⚠️ 提醒：孩子的身心狀態已低於 35（目前 ${stats.life}）。\n\n紅框開始晃動了——高壓與緊迫正在孩子身上留下痕跡。`);
+          showBanner(
+            `⚠️ 壓迫警示（身心狀態：${stats.life}）`,
+            "紅框開始微微晃動——高壓與緊迫感正在孩子身上累積。"
+          );
         }
       }
     }
@@ -439,6 +511,7 @@
       stats = { study: 50, life: 50, bond: 50 };
       warnedDread = false;
       warnedCritical = false;
+      hideBanner();
       feedbackBox.textContent = "";
       renderEvent();
     });
