@@ -1,1 +1,325 @@
 # s115299-ctrl.github.io
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>亞洲父母養育模擬器</title>
+  <style>
+    body {
+      font-family: "Noto Sans TC", sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+
+    .app {
+      background: #ffffff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .stage-badge {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: bold;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .stats {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-item {
+      background: #f9fafb;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .bar-bg {
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .study-fill { background: #2563eb; }
+    .life-fill { background: #10b981; }
+    .bond-fill { background: #f59e0b; }
+
+    .scene-box {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      line-height: 1.6;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button.choice-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+
+    button.choice-btn:hover {
+      background: #f3f4f6;
+      border-color: #9ca3af;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: #374151;
+      min-height: 20px;
+    }
+
+    .restart-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h2 style="margin:0; font-size:1.25rem;">🥢 亞洲父母養育模擬器</h2>
+      <span id="stageText" class="stage-badge">國小階段</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-label">
+          <span>📚 學業成績</span>
+          <span id="studyVal">50</span>
+        </div>
+        <div class="bar-bg"><div id="studyBar" class="bar-fill study-fill" style="width:50%"></div></div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-label">
+          <span>🌱 生活與身心</span>
+          <span id="lifeVal">50</span>
+        </div>
+        <div class="bar-bg"><div id="lifeBar" class="bar-fill life-fill" style="width:50%"></div></div>
+      </div>
+
+      <div class="stat-item">
+        <div class="stat-label">
+          <span>💛 親子關係</span>
+          <span id="bondVal">50</span>
+        </div>
+        <div class="bar-bg"><div id="bondBar" class="bar-fill bond-fill" style="width:50%"></div></div>
+      </div>
+    </div>
+
+    <div id="sceneBox" class="scene-box"></div>
+    <div id="choicesBox" class="choices"></div>
+    <div id="feedbackBox" class="feedback"></div>
+    <button id="restartBtn" class="restart-btn" type="button">重新開始養育</button>
+  </div>
+
+  <script>
+    const events = [
+      {
+        stage: "國小階段",
+        text: "段考前夕，孩子寫完作業想看半小時卡通，桌上還放著沒寫完的補充教材。你會怎麼做？",
+        choices: [
+          {
+            label: "「先寫完兩頁評量再去玩，考不好怎麼辦？」",
+            delta: { study: 15, life: -10, bond: -10 },
+            note: "孩子乖乖寫完了，但眉頭深鎖。"
+          },
+          {
+            label: "「先休息 30 分鐘，等一下我們一起檢討錯題。」",
+            delta: { study: 5, life: 10, bond: 10 },
+            note: "孩子放鬆了一下，也願意坐下來聽你講解。"
+          },
+          {
+            label: "「反正才國小，開心長大就好，書不用太拼。」",
+            delta: { study: -10, life: 15, bond: 5 },
+            note: "今天氣氛很歡樂，不過數學進度有點落後。"
+          }
+        ]
+      },
+      {
+        stage: "國中階段",
+        text: "孩子說想參加社團或畫畫，但隔壁鄰居的小孩已經開始上會考衝刺班了。",
+        choices: [
+          {
+            label: "「社團以後大學再玩，現在先報衝刺班比較保險！」",
+            delta: { study: 20, life: -15, bond: -15 },
+            note: "成績單變漂亮了，但晚餐時間變得很安靜。"
+          },
+          {
+            label: "「保留一個興趣，每週排一天運動或畫畫調劑身心。」",
+            delta: { study: 5, life: 15, bond: 10 },
+            note: "孩子在忙碌中找到了喘息的出口。"
+          },
+          {
+            label: "「你想去就去吧，成績隨緣，不要給自己太大壓力。」",
+            delta: { study: -15, life: 10, bond: 10 },
+            note: "關係很融洽，但模擬考成績讓你有點捏把冷汗。"
+          }
+        ]
+      },
+      {
+        stage: "高中與升學",
+        text: "面對未來科系選擇，孩子想走冷門但熱愛的領域，你心裡卻擔心出路與穩定度。",
+        choices: [
+          {
+            label: "「聽爸媽的，選熱門科系才有穩定薪水，以後會感謝我。」",
+            delta: { study: 10, life: -15, bond: -20 },
+            note: "升學目標很明確，但孩子心裡似乎關上了一扇門。"
+          },
+          {
+            label: "「一起查出路與風險，訂出兼顧興趣與現實的計畫。」",
+            delta: { study: 10, life: 10, bond: 15 },
+            note: "你們一起做了功課，討論出折衷又踏實的方向。"
+          },
+          {
+            label: "「你的人生你自己決定，只要平安健康就好。」",
+            delta: { study: -5, life: 15, bond: 10 },
+            note: "孩子感到被信任，但也得自己承擔更多摸索。"
+          }
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+    let stats = { study: 50, life: 50, bond: 50 };
+
+    const stageText = document.getElementById("stageText");
+    const sceneBox = document.getElementById("sceneBox");
+    const choicesBox = document.getElementById("choicesBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function clamp(val) {
+      return Math.max(0, Math.min(100, val));
+    }
+
+    function updateStatsUI() {
+      ["study", "life", "bond"].forEach((key) => {
+        const v = stats[key];
+        document.getElementById(`${key}Val`).textContent = v;
+        document.getElementById(`${key}Bar`).style.width = `${v}%`;
+      });
+    }
+
+    function showEnding() {
+      stageText.textContent = "成年結局";
+      choicesBox.innerHTML = "";
+
+      let title = "";
+      let desc = "";
+
+      if (stats.study >= 70 && stats.bond < 40) {
+        title = "🎓 亮眼履歷但疏離的家";
+        desc = "孩子考上了好學校與好工作，成就令人稱羨，但逢年過節總覺得少了幾句真心話。";
+      } else if (stats.bond >= 70 && stats.life >= 65) {
+        title = "🌿 溫暖平衡的幸福人生";
+        desc = "孩子懂得照顧自己，也願意與家人分享喜怒哀樂，走出了屬於自己的節奏。";
+      } else if (stats.life >= 70 && stats.study < 40) {
+        title = "🎨 自由奔放的追夢人";
+        desc = "孩子充滿熱情與生活感，雖然起步時跌跌撞撞，但始終保有一顆不怕重來的 coração（心）。";
+      } else {
+        title = "⚖️ 邊走邊修補的日常";
+        desc = "養育沒有標準答案，有爭執也有和解，你們都在學習成為更好的彼此。";
+      }
+
+      sceneBox.innerHTML = `<strong>${title}</strong><br><br>${desc}`;
+    }
+
+    function renderEvent() {
+      updateStatsUI();
+      if (currentIndex >= events.length) {
+        showEnding();
+        return;
+      }
+
+      const ev = events[currentIndex];
+      stageText.textContent = ev.stage;
+      sceneBox.textContent = ev.text;
+      choicesBox.innerHTML = "";
+
+      ev.choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = choice.label;
+        btn.addEventListener("click", () => {
+          stats.study = clamp(stats.study + choice.delta.study);
+          stats.life = clamp(stats.life + choice.delta.life);
+          stats.bond = clamp(stats.bond + choice.delta.bond);
+          feedbackBox.textContent = `👉 ${choice.note}`;
+          currentIndex += 1;
+          renderEvent();
+        });
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    restartBtn.addEventListener("click", () => {
+      currentIndex = 0;
+      stats = { study: 50, life: 50, bond: 50 };
+      feedbackBox.textContent = "";
+      renderEvent();
+    });
+
+    renderEvent();
+  </script>
+</body>
+</html>
