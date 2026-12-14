@@ -336,6 +336,8 @@
 
     let currentIndex = 0;
     let stats = { study: 50, life: 50, bond: 50 };
+    let warnedDread = false;
+    let warnedCritical = false;
 
     const appCard = document.getElementById("appCard");
     const stageText = document.getElementById("stageText");
@@ -354,8 +356,17 @@
 
       if (stats.life <= 15) {
         appCard.classList.add("critical-dread");
+        if (!warnedCritical) {
+          warnedCritical = true;
+          warnedDread = true;
+          alert(`⚠️ 警告：孩子的身心狀態已掉到 ${stats.life}！\n\n房間裡的空氣變得沉重，孩子幾乎快撐不住了……`);
+        }
       } else if (stats.life < 35) {
         appCard.classList.add("dread-mode");
+        if (!warnedDread) {
+          warnedDread = true;
+          alert(`⚠️ 提醒：孩子的身心狀態已低於 35（目前 ${stats.life}）。\n\n紅框開始晃動了——高壓與緊迫正在孩子身上留下痕跡。`);
+        }
       }
     }
 
@@ -426,6 +437,8 @@
     restartBtn.addEventListener("click", () => {
       currentIndex = 0;
       stats = { study: 50, life: 50, bond: 50 };
+      warnedDread = false;
+      warnedCritical = false;
       feedbackBox.textContent = "";
       renderEvent();
     });
