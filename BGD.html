@@ -7,8 +7,8 @@
   <style>
     body {
       font-family: "Noto Sans TC", sans-serif;
-      background: #f3f4f6;
-      color: #111827;
+      background: #141518;
+      color: #e5e7eb;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -19,12 +19,13 @@
     }
 
     .app {
-      background: #ffffff;
+      background: #1e2026;
       width: 100%;
       max-width: 460px;
-      border-radius: 18px;
+      border-radius: 14px;
       padding: 24px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+      border: 1px solid #323642;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
     }
 
     .header {
@@ -36,13 +37,15 @@
     }
 
     .stage-badge {
-      background: #fee2e2;
-      color: #991b1b;
+      background: #3b1216;
+      color: #fca5a5;
+      border: 1px solid #7f1d1d;
       font-weight: bold;
       padding: 6px 12px;
-      border-radius: 999px;
+      border-radius: 6px;
       font-size: 0.85rem;
       white-space: nowrap;
+      letter-spacing: 0.05em;
     }
 
     .stats {
@@ -52,10 +55,10 @@
     }
 
     .stat-item {
-      background: #f9fafb;
+      background: #17181d;
       padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      border: 1px solid #2b2e38;
     }
 
     .stat-label {
@@ -68,7 +71,7 @@
 
     .bar-bg {
       height: 10px;
-      background: #e5e7eb;
+      background: #2a2d37;
       border-radius: 999px;
       overflow: hidden;
     }
@@ -78,17 +81,31 @@
       transition: width 0.25s ease;
     }
 
-    .study-fill { background: #2563eb; }
-    .life-fill { background: #10b981; }
-    .bond-fill { background: #f59e0b; }
+    .study-fill { background: #60a5fa; }
+    .life-fill { background: #34d399; }
+    .bond-fill { background: #fbbf24; }
 
     .scene-box {
-      background: #fef2f2;
-      border-left: 4px solid #dc2626;
-      padding: 14px;
-      border-radius: 10px;
+      background: #17181d;
+      border-left: 4px solid #b91c1c;
+      padding: 16px;
+      border-radius: 8px;
       margin-bottom: 18px;
-      line-height: 1.65;
+      line-height: 1.75;
+      color: #f3f4f6;
+    }
+
+    .ending-quote {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #f87171;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .ending-quote.pass-quote {
+      color: #6ee7b7;
     }
 
     .choices {
@@ -100,51 +117,58 @@
     button.choice-btn {
       text-align: left;
       padding: 12px 14px;
-      border: 1px solid #d1d5db;
-      background: #ffffff;
-      border-radius: 10px;
+      border: 1px solid #373b47;
+      background: #252830;
+      color: #f3f4f6;
+      border-radius: 8px;
       font-size: 0.95rem;
       cursor: pointer;
       line-height: 1.45;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     button.choice-btn:hover {
-      background: #f3f4f6;
+      background: #2f333e;
       border-color: #9ca3af;
     }
 
     .feedback {
       margin-top: 14px;
       font-size: 0.9rem;
-      color: #374151;
+      color: #cbd5e1;
       min-height: 20px;
-      line-height: 1.5;
+      line-height: 1.55;
+      font-style: italic;
     }
 
     .restart-btn {
       margin-top: 16px;
       width: 100%;
-      padding: 10px;
-      border: none;
-      border-radius: 10px;
-      background: #111827;
-      color: #ffffff;
+      padding: 11px;
+      border: 1px solid #4b5563;
+      border-radius: 8px;
+      background: #0f1013;
+      color: #f9fafb;
       font-size: 0.95rem;
       cursor: pointer;
+    }
+
+    .restart-btn:hover {
+      background: #262932;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="header">
-      <h1 style="margin:0; font-size:1.25rem;">🥢 來當亞洲父母吧</h1>
-      <span id="stageText" class="stage-badge">高中日常</span>
+      <h1 style="margin:0; font-size:1.25rem; letter-spacing:0.04em;">🕯️ 來當亞洲父母吧</h1>
+      <span id="stageText" class="stage-badge">晚自習・23:40</span>
     </div>
 
     <div class="stats">
       <div class="stat-item">
         <div class="stat-label">
-          <span>📚 學業期待</span>
+          <span>📘 學業期待</span>
           <span id="studyVal">50</span>
         </div>
         <div class="bar-bg"><div id="studyBar" class="bar-fill study-fill" style="width:50%"></div></div>
@@ -152,7 +176,7 @@
 
       <div class="stat-item">
         <div class="stat-label">
-          <span>🌱 身心狀態</span>
+          <span>🕯️ 身心狀態</span>
           <span id="lifeVal">50</span>
         </div>
         <div class="bar-bg"><div id="lifeBar" class="bar-fill life-fill" style="width:50%"></div></div>
@@ -160,7 +184,7 @@
 
       <div class="stat-item">
         <div class="stat-label">
-          <span>💛 親子默契</span>
+          <span>⛓️ 親子默契</span>
           <span id="bondVal">50</span>
         </div>
         <div class="bar-bg"><div id="bondBar" class="bar-fill bond-fill" style="width:50%"></div></div>
@@ -176,86 +200,86 @@
   <script>
     const events = [
       {
-        stage: "高中日常",
-        text: "晚上十一點半，你看到高中生還在看手機，書桌上還有一疊參考書沒寫完。",
+        stage: "晚自習・23:40",
+        text: "走廊盡頭的日光燈閃爍著，桌上堆滿未寫完的歷屆試題。孩子盯著紅筆批改的叉叉，手指死死捏著原子筆。",
         choices: [
           {
-            label: "「沒考上前幾志願還敢玩？手機沒收，今晚把這兩回寫完才能睡！」",
+            label: "「這題錯三次了還不會？今晚不寫完，誰都不准睡！」",
             delta: { study: 20, life: -25, bond: -25 },
-            note: "燈光亮到深夜，高中生死盯著題目，眼底滿是疲憊與怨氣。"
+            note: "筆尖在紙上劃出刮擦聲，孩子的呼吸變得又淺又急。"
           },
           {
-            label: "「敲門提醒早點休息，明天有精神再把剩下的題目理一理。」",
+            label: "「敲敲門遞上溫水，低聲問是不是太累了，先休息一下。」",
             delta: { study: 5, life: 10, bond: 15 },
-            note: "高中生鬆了一口氣，願意跟你說出最近念書卡關的地方。"
+            note: "走廊的陰影散開了一些，孩子終於抬起頭看了你一眼。"
           },
           {
-            label: "「自己的人生自己算帳，熬夜搞壞身體或考差別來哭。」",
-            delta: { study: -10, life: -5, bond: -5 },
-            note: "屋子裡只剩鍵盤與翻書聲，彼此之間隔著一層冷漠。"
+            label: "「自己看著辦，考差了別來找我哭。」",
+            delta: { study: -10, life: -10, bond: -10 },
+            note: "門縫裡的燈光像一道冰冷的線，把兩個人隔在兩側。"
           }
         ]
       },
       {
-        stage: "段考與比較",
-        text: "段考成績公布，班排退步了十幾名，親戚剛好在家族群組曬出自家小孩拿獎學金的照片。",
+        stage: "成績單・午夜",
+        text: "紅字刺眼的成績單躺在餐桌上，隔壁鄰居的榜單像一張無形的網，把整個客廳罩得密不透風。",
         choices: [
           {
-            label: "「丟不丟臉？我花錢送你補習是讓你退步的？週末全排滿自習跟加課！」",
+            label: "「你看人家考幾分？你每天都在幹嘛？寒假全給我關去補習班！」",
             delta: { study: 25, life: -30, bond: -30 },
-            note: "你的聲音在客廳迴盪，高中生把考卷揉成一團後走進房間關上門。"
+            note: "孩子眼神空洞地看著天花板，嘴角扯出一個沒有笑意的弧度。"
           },
           {
-            label: "「先冷靜一下，我們看看哪幾題是觀念沒懂、哪幾題是時間沒配好。」",
-            delta: { study: 10, life: 10, bond: 15 },
-            note: "雖然成績不理想，但你們一起把問題拆解成可執行的步驟。"
-          },
-          {
-            label: "「算了，考這樣也差不多，反正以後也不一定用得到。」",
-            delta: { study: -15, life: 10, bond: 5 },
-            note: "氣氛看似平靜，但高中生心裡覺得你其實已經放棄期待了。"
-          }
-        ]
-      },
-      {
-        stage: "社團與活動",
-        text: "高中生想花週末準備社團發表，但你認為高三／升學階段浪費時間就是不負責任。",
-        choices: [
-          {
-            label: "「不准去！社團能當飯吃嗎？今天敢踏出家門，零用錢跟社團費全停！」",
-            delta: { study: 20, life: -25, bond: -25 },
-            note: "社團群組裡夥伴都在練習，高中生卻被困在書桌前動彈不得。"
-          },
-          {
-            label: "「討論看看怎麼分配時間，守住基本進度再讓對方去完成約定。」",
+            label: "「把考卷收起來，陪孩子坐下聊聊最近是不是撐太久了。」",
             delta: { study: 5, life: 15, bond: 15 },
-            note: "高中生感受到被尊重，也更願意在約定時間內專心念書。"
+            note: "壓在心口的那塊大石頭稍微鬆動，餐桌不再像審訊室。"
           },
           {
-            label: "「要去就去吧，反正出事了自己扛。」",
-            delta: { study: -10, life: 10, bond: 0 },
-            note: "你放手不管，高中生雖然去了，卻少了一份家人的支持。"
+            label: "「算了，反正你也只會這樣，隨便你吧。」",
+            delta: { study: -15, life: -10, bond: -15 },
+            note: "冷漠比責罵更讓人發寒，孩子默默把考卷摺進書包最底層。"
           }
         ]
       },
       {
-        stage: "升學與未來",
-        text: "面對未來科系選擇，高中生想走自己熱愛的方向，你卻堅持一定要選高薪熱門科系。",
+        stage: "鐘聲・放學後",
+        text: "放學鐘聲響起，別人都往操場與社團跑去，孩子卻只能坐在教室角落背誦下一份考卷。",
         choices: [
           {
-            label: "「我供你吃穿不是讓你任性的！這條路我幫你定好了，不照做就別怪我不客氣！」",
-            delta: { study: 20, life: -25, bond: -30 },
-            note: "志願表最終按你的意思填了，但家裡的氣氛降到了冰點。"
+            label: "「玩什麼玩？升學重要還是玩重要？敢偷跑就別回家！」",
+            delta: { study: 20, life: -25, bond: -25 },
+            note: "窗外的笑聲越來越遠，孩子像被困在舊校舍裡的影子。"
           },
           {
-            label: "「一起查真實工作內容、薪資與升學路徑，聽聽對方的想法再做決定。」",
-            delta: { study: 10, life: 10, bond: 15 },
-            note: "你們一起面對現實與熱情之間的拉扯，找到了彼此都能接受的方案。"
+            label: "「允許孩子留出喘息時間，守住基本作息就好。」",
+            delta: { study: 5, life: 15, bond: 15 },
+            note: "孩子終於能透一口氣，眼神裡重新出現一點活人的光。"
           },
           {
-            label: "「既然你堅持，那就自己選、自己負責，以後別來怨天尤人。」",
-            delta: { study: -5, life: 10, bond: -5 },
-            note: "高中生拿到了選擇權，但你們的關係也變得生硬許多。"
+            label: "「要去就去，出事了自己負責。」",
+            delta: { study: -5, life: 5, bond: -5 },
+            note: "你放手不管，孩子走進黃昏裡，背影顯得格外孤單。"
+          }
+        ]
+      },
+      {
+        stage: "志願表・抉擇夜",
+        text: "升學志願表就擺在眼前，紅筆已經圈好了「最穩妥、最體面」的科系，只等最後一筆簽名。",
+        choices: [
+          {
+            label: "「這是我為你挑最好的路，你不照做就是不孝、不識好歹！」",
+            delta: { study: 20, life: -30, bond: -30 },
+            note: "筆尖重重落下，某種東西在孩子心裡徹底碎裂了。"
+          },
+          {
+            label: "「把選擇權交還給孩子，一起討論想走的路與準備方式。」",
+            delta: { study: 5, life: 15, bond: 20 },
+            note: "孩子握著筆的手不再發抖，這一次，終於是為自己寫下未來。"
+          },
+          {
+            label: "「愛選什麼選什麼，以後別來怪我沒幫你鋪路。」",
+            delta: { study: -10, life: 5, bond: -10 },
+            note: "志願表填完了，但你們之間的距離也拉得比走廊還長。"
           }
         ]
       }
@@ -283,27 +307,28 @@
     }
 
     function showEnding() {
-      stageText.textContent = "家庭回顧";
+      stageText.textContent = "終章・回聲";
       choicesBox.innerHTML = "";
 
-      let title = "";
-      let desc = "";
+      const isBroken = stats.life <= 20 || (stats.study >= 75 && stats.bond <= 25);
+      const grewUpWell = !isBroken && stats.life >= 55 && stats.bond >= 55;
 
-      if (stats.life <= 15 && stats.bond <= 15) {
-        title = "💔 身心透支與徹底決裂";
-        desc = "長期的緊繃與指責讓高中生陷入嚴重耗竭，成績或許勉強撐住了，但你們之間的信任與對話已經徹底斷裂，甚至面臨休學與離家的衝突。";
-      } else if (stats.study >= 75 && stats.bond < 35) {
-        title = "📋 高標嚴格但沈默的餐桌";
-        desc = "你用高壓逼出了亮眼的成績與規劃，但家裡再也沒有笑聲，高中生學會了順從與壓抑，卻再也不願意向你敞開心房。";
-      } else if (stats.bond >= 70 && stats.life >= 65) {
-        title = "🌱 互相理解的亞洲家庭";
-        desc = "即使面對升學與期待的壓力，你們仍願意傾聽彼此的聲音，在現實與自我之間走出了屬於自己的平衡。";
+      if (isBroken) {
+        sceneBox.innerHTML = `
+          <span class="ending-quote">恭喜你成為一個合格的亞洲父母。</span>
+          午夜的教室與家裡一樣安靜，孩子坐在書桌前反覆唸著算式，眼神空洞地發著笑，再也分不清哪裡是考場、哪裡是家。
+        `;
+      } else if (grewUpWell) {
+        sceneBox.innerHTML = `
+          <span class="ending-quote pass-quote">你不是一個合格的亞洲父母。</span>
+          孩子順利長大了，沒有被高壓逼到崩潰，也沒有活成只會考試的影子——在傳統標準裡，你或許不算「合格」，卻守住了一個完整的人。
+        `;
       } else {
-        title = "☕ 在高壓與磨合中留下的裂痕";
-        desc = "每一次管教與退讓都在留下痕跡，當高中階段落幕時，你們還需要時間重新學習如何好好說話與理解彼此。";
+        sceneBox.innerHTML = `
+          <span class="ending-quote">你不是一個合格的亞洲父母。</span>
+          孩子勉強撐過了這段歲月，既沒有徹底崩潰，也沒有真正感到輕鬆；走廊盡頭的燈還亮著，你們還在各自的沉默裡試著長大。
+        `;
       }
-
-      sceneBox.innerHTML = `<strong>${title}</strong><br><br>${desc}`;
     }
 
     function renderEvent() {
@@ -327,7 +352,7 @@
           stats.study = clamp(stats.study + choice.delta.study);
           stats.life = clamp(stats.life + choice.delta.life);
           stats.bond = clamp(stats.bond + choice.delta.bond);
-          feedbackBox.textContent = `👉 ${choice.note}`;
+          feedbackBox.textContent = `「${choice.note}」`;
           currentIndex += 1;
           renderEvent();
         });
