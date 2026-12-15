@@ -29,49 +29,6 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
     }
 
-    /* 動畫跳出的提示框 */
-    .alert-banner {
-      display: none;
-      background: #3b1116;
-      border: 1px solid #ef4444;
-      border-left: 5px solid #ef4444;
-      color: #fecaca;
-      padding: 12px 14px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      font-size: 0.9rem;
-      line-height: 1.55;
-      box-shadow: 0 8px 24px rgba(185, 28, 28, 0.35);
-    }
-
-    .alert-banner.show {
-      display: block;
-      animation: popIn 0.42s cubic-bezier(0.22, 1.28, 0.36, 1);
-    }
-
-    .alert-title {
-      display: block;
-      font-weight: bold;
-      color: #f87171;
-      margin-bottom: 4px;
-      letter-spacing: 0.04em;
-    }
-
-    @keyframes popIn {
-      0% {
-        opacity: 0;
-        transform: translateY(-14px) scale(0.92);
-      }
-      70% {
-        opacity: 1;
-        transform: translateY(3px) scale(1.02);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
     .header {
       display: flex;
       justify-content: space-between;
@@ -204,11 +161,6 @@
 </head>
 <body>
   <div id="appCard" class="app">
-    <div id="alertBanner" class="alert-banner">
-      <span id="alertTitle" class="alert-title">⚠️ 狀態警示</span>
-      <span id="alertText"></span>
-    </div>
-
     <div class="header">
       <h1 style="margin:0; font-size:1.25rem; letter-spacing:0.04em;">🕯️ 來當亞洲父母吧</h1>
       <span id="stageText" class="stage-badge">晚自習・23:40</span>
@@ -336,12 +288,7 @@
 
     let currentIndex = 0;
     let stats = { study: 50, life: 50, bond: 50 };
-    let warnedDread = false;
-    let warnedCritical = false;
 
-    const alertBanner = document.getElementById("alertBanner");
-    const alertTitle = document.getElementById("alertTitle");
-    const alertText = document.getElementById("alertText");
     const stageText = document.getElementById("stageText");
     const sceneBox = document.getElementById("sceneBox");
     const choicesBox = document.getElementById("choicesBox");
@@ -350,44 +297,6 @@
 
     function clamp(val) {
       return Math.max(0, Math.min(100, val));
-    }
-
-    function showBanner(title, message) {
-      alertTitle.textContent = title;
-      alertText.textContent = message;
-      alertBanner.classList.remove("show");
-      void alertBanner.offsetWidth;
-      alertBanner.classList.add("show");
-    }
-
-    function hideBanner() {
-      alertBanner.classList.remove("show");
-    }
-
-    function checkLifeAlert(isEnding = false) {
-      if (isEnding) {
-        hideBanner();
-        return;
-      }
-
-      if (stats.life <= 15) {
-        if (!warnedCritical) {
-          warnedCritical = true;
-          warnedDread = true;
-          showBanner(
-            `🚨 嚴重警示（身心狀態：${stats.life}）`,
-            "孩子的眼神已經失去焦距，再繼續施壓恐怕會逼到崩潰。"
-          );
-        }
-      } else if (stats.life < 35) {
-        if (!warnedDread) {
-          warnedDread = true;
-          showBanner(
-            `⚠️ 壓迫警示（身心狀態：${stats.life}）`,
-            "高壓與緊迫感正在孩子身上累積，請留意目前的狀況。"
-          );
-        }
-      }
     }
 
     function updateStatsUI() {
@@ -401,7 +310,6 @@
     function showEnding() {
       stageText.textContent = "終章・回聲";
       choicesBox.innerHTML = "";
-      checkLifeAlert(true);
 
       const isBroken = stats.life <= 20 || (stats.study >= 75 && stats.bond <= 25);
       const grewUpWell = !isBroken && stats.life >= 55 && stats.bond >= 55;
@@ -431,7 +339,6 @@
         return;
       }
 
-      checkLifeAlert(false);
       const ev = events[currentIndex];
       stageText.textContent = ev.stage;
       sceneBox.textContent = ev.text;
@@ -457,9 +364,6 @@
     restartBtn.addEventListener("click", () => {
       currentIndex = 0;
       stats = { study: 50, life: 50, bond: 50 };
-      warnedDread = false;
-      warnedCritical = false;
-      hideBanner();
       feedbackBox.textContent = "";
       renderEvent();
     });
