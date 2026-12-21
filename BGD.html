@@ -3,372 +3,184 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>來當亞洲父母吧</title>
+  <title>泡泡紙</title>
   <style>
     body {
       font-family: "Noto Sans TC", sans-serif;
-      background: #141518;
-      color: #e5e7eb;
+      background: #18181b;
+      color: #f4f4f5;
+      margin: 0;
+      min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      margin: 0;
       padding: 16px;
       box-sizing: border-box;
-      overflow-x: hidden;
     }
 
-    .app {
-      background: #1e2026;
+    .wrap {
       width: 100%;
-      max-width: 460px;
-      border-radius: 14px;
-      padding: 24px;
-      border: 1px solid #323642;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      max-width: 440px;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      border-radius: 18px;
+      padding: 20px;
+      box-sizing: border-box;
     }
 
-    .header {
+    .top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .stage-badge {
-      background: #3b1216;
-      color: #fca5a5;
-      border: 1px solid #7f1d1d;
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .reset-btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 10px;
+      background: #38bdf8;
+      color: #09090b;
       font-weight: bold;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      white-space: nowrap;
-      letter-spacing: 0.05em;
-    }
-
-    .stats {
-      display: grid;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .stat-item {
-      background: #17181d;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #2b2e38;
-    }
-
-    .stat-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      margin-bottom: 6px;
-      font-weight: bold;
-    }
-
-    .bar-bg {
-      height: 10px;
-      background: #2a2d37;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      transition: width 0.25s ease;
-    }
-
-    .study-fill { background: #60a5fa; }
-    .life-fill { background: #34d399; }
-    .bond-fill { background: #fbbf24; }
-
-    .scene-box {
-      background: #17181d;
-      border-left: 4px solid #b91c1c;
-      padding: 16px;
-      border-radius: 8px;
-      margin-bottom: 18px;
-      line-height: 1.75;
-      color: #f3f4f6;
-    }
-
-    .ending-quote {
-      display: block;
-      font-size: 1.25rem;
-      font-weight: bold;
-      color: #f87171;
-      letter-spacing: 0.06em;
-      margin-bottom: 10px;
-    }
-
-    .ending-quote.pass-quote {
-      color: #6ee7b7;
-    }
-
-    .choices {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    button.choice-btn {
-      text-align: left;
-      padding: 12px 14px;
-      border: 1px solid #373b47;
-      background: #252830;
-      color: #f3f4f6;
-      border-radius: 8px;
-      font-size: 0.95rem;
       cursor: pointer;
-      line-height: 1.45;
-      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    button.choice-btn:hover {
-      background: #2f333e;
-      border-color: #9ca3af;
+    .reset-btn:hover {
+      background: #7dd3fc;
     }
 
-    .feedback {
-      margin-top: 14px;
+    .sheet {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      background: #1e293b;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+    }
+
+    .bubble {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: radial-gradient(circle at 30% 30%, #e0f2fe, #38bdf8 60%, #0284c7 100%);
+      box-shadow: inset -3px -4px 8px rgba(3, 105, 161, 0.55), 0 4px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bubble:active {
+      transform: scale(0.9);
+    }
+
+    .bubble.popped {
+      cursor: default;
+      background: radial-gradient(circle at 65% 65%, #334155, #1e293b 75%);
+      box-shadow: inset 2px 3px 6px rgba(0, 0, 0, 0.55);
+      transform: scale(0.94);
+    }
+
+    .status {
+      margin-top: 12px;
+      text-align: center;
       font-size: 0.9rem;
       color: #cbd5e1;
-      min-height: 20px;
-      line-height: 1.55;
-      font-style: italic;
-    }
-
-    .restart-btn {
-      margin-top: 16px;
-      width: 100%;
-      padding: 11px;
-      border: 1px solid #4b5563;
-      border-radius: 8px;
-      background: #0f1013;
-      color: #f9fafb;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    .restart-btn:hover {
-      background: #262932;
+      min-height: 22px;
     }
   </style>
 </head>
 <body>
-  <div id="appCard" class="app">
-    <div class="header">
-      <h1 style="margin:0; font-size:1.25rem; letter-spacing:0.04em;">🕯️ 來當亞洲父母吧</h1>
-      <span id="stageText" class="stage-badge">晚自習・23:40</span>
+  <div class="wrap">
+    <div class="top">
+      <h1>🫧 泡泡紙</h1>
+      <button id="resetBtn" class="reset-btn" type="button">換一整張</button>
     </div>
 
-    <div class="stats">
-      <div class="stat-item">
-        <div class="stat-label">
-          <span>📘 學業期待</span>
-          <span id="studyVal">50</span>
-        </div>
-        <div class="bar-bg"><div id="studyBar" class="bar-fill study-fill" style="width:50%"></div></div>
-      </div>
-
-      <div class="stat-item">
-        <div class="stat-label">
-          <span>🕯️ 身心狀態</span>
-          <span id="lifeVal">50</span>
-        </div>
-        <div class="bar-bg"><div id="lifeBar" class="bar-fill life-fill" style="width:50%"></div></div>
-      </div>
-
-      <div class="stat-item">
-        <div class="stat-label">
-          <span>⛓️ 親子默契</span>
-          <span id="bondVal">50</span>
-        </div>
-        <div class="bar-bg"><div id="bondBar" class="bar-fill bond-fill" style="width:50%"></div></div>
-      </div>
-    </div>
-
-    <div id="sceneBox" class="scene-box"></div>
-    <div id="choicesBox" class="choices"></div>
-    <div id="feedbackBox" class="feedback"></div>
-    <button id="restartBtn" class="restart-btn" type="button">再當一次亞洲父母</button>
+    <div id="sheet" class="sheet"></div>
+    <div id="status" class="status"></div>
   </div>
 
   <script>
-    const events = [
-      {
-        stage: "晚自習・23:40",
-        text: "走廊盡頭的日光燈閃爍著，桌上堆滿未寫完的歷屆試題。孩子盯著紅筆批改的叉叉，手指死死捏著原子筆。",
-        choices: [
-          {
-            label: "「這題錯三次了還不會？今晚不寫完，誰都不准睡！」",
-            delta: { study: 20, life: -25, bond: -25 },
-            note: "筆尖在紙上劃出刮擦聲，孩子的呼吸變得又淺又急。"
-          },
-          {
-            label: "「敲敲門遞上溫水，低聲問是不是太累了，先休息一下。」",
-            delta: { study: 5, life: 10, bond: 15 },
-            note: "走廊的陰影散開了一些，孩子終於抬起頭看了你一眼。"
-          },
-          {
-            label: "「自己看著辦，考差了別來找我哭。」",
-            delta: { study: -10, life: -10, bond: -10 },
-            note: "門縫裡的燈光像一道冰冷的線，把兩個人隔在兩側。"
-          }
-        ]
-      },
-      {
-        stage: "成績單・午夜",
-        text: "紅字刺眼的成績單躺在餐桌上，隔壁鄰居的榜單像一張無形的網，把整個客廳罩得密不透風。",
-        choices: [
-          {
-            label: "「你看人家考幾分？你每天都在幹嘛？寒假全給我關去補習班！」",
-            delta: { study: 25, life: -30, bond: -30 },
-            note: "孩子眼神空洞地看著天花板，嘴角扯出一個沒有笑意的弧度。"
-          },
-          {
-            label: "「把考卷收起來，陪孩子坐下聊聊最近是不是撐太久了。」",
-            delta: { study: 5, life: 15, bond: 15 },
-            note: "壓在心口的那塊大石頭稍微鬆動，餐桌不再像審訊室。"
-          },
-          {
-            label: "「算了，反正你也只會這樣，隨便你吧。」",
-            delta: { study: -15, life: -10, bond: -15 },
-            note: "冷漠比責罵更讓人發寒，孩子默默把考卷摺進書包最底層。"
-          }
-        ]
-      },
-      {
-        stage: "鐘聲・放學後",
-        text: "放學鐘聲響起，別人都往操場與社團跑去，孩子卻只能坐在教室角落背誦下一份考卷。",
-        choices: [
-          {
-            label: "「玩什麼玩？升學重要還是玩重要？敢偷跑就別回家！」",
-            delta: { study: 20, life: -25, bond: -25 },
-            note: "窗外的笑聲越來越遠，孩子像被困在舊校舍裡的影子。"
-          },
-          {
-            label: "「允許孩子留出喘息時間，守住基本作息就好。」",
-            delta: { study: 5, life: 15, bond: 15 },
-            note: "孩子終於能透一口氣，眼神裡重新出現一點活人的光。"
-          },
-          {
-            label: "「要去就去，出事了自己負責。」",
-            delta: { study: -5, life: 5, bond: -5 },
-            note: "你放手不管，孩子走進黃昏裡，背影顯得格外孤單。"
-          }
-        ]
-      },
-      {
-        stage: "志願表・抉擇夜",
-        text: "升學志願表就擺在眼前，紅筆已經圈好了「最穩妥、最體面」的科系，只等最後一筆簽名。",
-        choices: [
-          {
-            label: "「這是我為你挑最好的路，你不照做就是不孝、不識好歹！」",
-            delta: { study: 20, life: -30, bond: -30 },
-            note: "筆尖重重落下，某種東西在孩子心裡徹底碎裂了。"
-          },
-          {
-            label: "「把選擇權交還給孩子，一起討論想走的路與準備方式。」",
-            delta: { study: 5, life: 15, bond: 20 },
-            note: "孩子握著筆的手不再發抖，這一次，終於是為自己寫下未來。"
-          },
-          {
-            label: "「愛選什麼選什麼，以後別來怪我沒幫你鋪路。」",
-            delta: { study: -10, life: 5, bond: -10 },
-            note: "志願表填完了，但你們之間的距離也拉得比走廊還長。"
-          }
-        ]
+    const TOTAL_BUBBLES = 48;
+    const sheet = document.getElementById("sheet");
+    const statusEl = document.getElementById("status");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let audioCtx = null;
+    let poppedCount = 0;
+
+    function playPopSound() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
       }
-    ];
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
 
-    let currentIndex = 0;
-    let stats = { study: 50, life: 50, bond: 50 };
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
 
-    const stageText = document.getElementById("stageText");
-    const sceneBox = document.getElementById("sceneBox");
-    const choicesBox = document.getElementById("choicesBox");
-    const feedbackBox = document.getElementById("feedbackBox");
-    const restartBtn = document.getElementById("restartBtn");
+      // 稍微隨機化音高，聽起來比較像真實泡泡紙
+      const startFreq = 420 + Math.random() * 140;
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.065);
 
-    function clamp(val) {
-      return Math.max(0, Math.min(100, val));
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.28, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.08);
     }
 
-    function updateStatsUI() {
-      ["study", "life", "bond"].forEach((key) => {
-        const v = stats[key];
-        document.getElementById(`${key}Val`).textContent = v;
-        document.getElementById(`${key}Bar`).style.width = `${v}%`;
-      });
-    }
-
-    function showEnding() {
-      stageText.textContent = "終章・回聲";
-      choicesBox.innerHTML = "";
-
-      const isBroken = stats.life <= 20 || (stats.study >= 75 && stats.bond <= 25);
-      const grewUpWell = !isBroken && stats.life >= 55 && stats.bond >= 55;
-
-      if (isBroken) {
-        sceneBox.innerHTML = `
-          <span class="ending-quote">恭喜你成為一個合格的亞洲父母。</span>
-          午夜的教室與家裡一樣安靜，孩子坐在書桌前反覆唸著算式，眼神空洞地發著笑，再也分不清哪裡是考場、哪裡是家。
-        `;
-      } else if (grewUpWell) {
-        sceneBox.innerHTML = `
-          <span class="ending-quote pass-quote">你不是一個合格的亞洲父母。</span>
-          孩子順利長大了，沒有被高壓逼到崩潰，也沒有活成只會考試的影子——在傳統標準裡，你或許不算「合格」，卻守住了一個完整的人。
-        `;
+    function updateStatus() {
+      if (poppedCount === TOTAL_BUBBLES) {
+        statusEl.textContent = "全部戳完了！按「換一整張」繼續。";
       } else {
-        sceneBox.innerHTML = `
-          <span class="ending-quote">你不是一個合格的亞洲父母。</span>
-          孩子勉強撐過了這段歲月，既沒有徹底崩潰，也沒有真正感到輕鬆；走廊盡頭的燈還亮著，你們還在各自的沉默裡試著長大。
-        `;
+        statusEl.textContent = `已戳破 ${poppedCount} / ${TOTAL_BUBBLES} 顆`;
       }
     }
 
-    function renderEvent() {
-      updateStatsUI();
-      if (currentIndex >= events.length) {
-        showEnding();
-        return;
-      }
+    function createSheet() {
+      sheet.innerHTML = "";
+      poppedCount = 0;
+      updateStatus();
 
-      const ev = events[currentIndex];
-      stageText.textContent = ev.stage;
-      sceneBox.textContent = ev.text;
-      choicesBox.innerHTML = "";
-
-      ev.choices.forEach((choice) => {
+      for (let i = 0; i < TOTAL_BUBBLES; i++) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "choice-btn";
-        btn.textContent = choice.label;
+        btn.className = "bubble";
+        btn.setAttribute("aria-label", `泡泡 ${i + 1}`);
+
         btn.addEventListener("click", () => {
-          stats.study = clamp(stats.study + choice.delta.study);
-          stats.life = clamp(stats.life + choice.delta.life);
-          stats.bond = clamp(stats.bond + choice.delta.bond);
-          feedbackBox.textContent = `「${choice.note}」`;
-          currentIndex += 1;
-          renderEvent();
+          if (btn.classList.contains("popped")) return;
+          btn.classList.add("popped");
+          poppedCount += 1;
+          playPopSound();
+          updateStatus();
         });
-        choicesBox.appendChild(btn);
-      });
+
+        sheet.appendChild(btn);
+      }
     }
 
-    restartBtn.addEventListener("click", () => {
-      currentIndex = 0;
-      stats = { study: 50, life: 50, bond: 50 };
-      feedbackBox.textContent = "";
-      renderEvent();
-    });
-
-    renderEvent();
+    resetBtn.addEventListener("click", createSheet);
+    createSheet();
   </script>
 </body>
 </html>
