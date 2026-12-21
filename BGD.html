@@ -3,241 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>電子泡泡紙</title>
+  <title>點擊器</title>
   <style>
     body {
-      font-family: "Noto Sans TC", sans-serif;
-      background: #18181b;
-      color: #f4f4f5;
       margin: 0;
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 16px;
-      box-sizing: border-box;
-    }
-
-    .wrap {
-      width: 100%;
-      max-width: 440px;
-      background: #27272a;
-      border: 1px solid #3f3f46;
-      border-radius: 18px;
-      padding: 20px;
-      box-sizing: border-box;
-    }
-
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.2rem;
-    }
-
-    .controls {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 10px;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-
-    .test-btn {
-      background: #3f3f46;
+      gap: 24px;
+      background: #141518;
       color: #f4f4f5;
+      font-family: "Noto Sans TC", sans-serif;
+      user-select: none;
     }
 
-    .test-btn:hover {
-      background: #52525b;
+    .count {
+      font-size: 4rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
     }
 
-    .reset-btn {
-      background: #38bdf8;
-      color: #09090b;
-    }
-
-    .reset-btn:hover {
-      background: #7dd3fc;
-    }
-
-    .sheet {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-      background: #1e293b;
-      padding: 14px;
-      border-radius: 14px;
-      border: 1px solid #334155;
-    }
-
-    .bubble {
-      aspect-ratio: 1 / 1;
+    .click-btn {
+      width: 200px;
+      height: 200px;
       border-radius: 50%;
-      border: none;
-      padding: 0;
+      border: 2px solid #3f3f46;
+      background: #27272a;
+      color: #f4f4f5;
+      font-size: 1.25rem;
       cursor: pointer;
-      background: radial-gradient(circle at 30% 30%, #e0f2fe, #38bdf8 60%, #0284c7 100%);
-      box-shadow: inset -3px -4px 8px rgba(3, 105, 161, 0.55), 0 4px 8px rgba(0, 0, 0, 0.35);
-      transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.08s ease, background 0.12s ease;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .bubble:active {
-      transform: scale(0.9);
+    .click-btn:hover {
+      background: #323238;
     }
 
-    .bubble.popped {
-      cursor: default;
-      background: radial-gradient(circle at 65% 65%, #334155, #1e293b 75%);
-      box-shadow: inset 2px 3px 6px rgba(0, 0, 0, 0.55);
+    .click-btn:active {
       transform: scale(0.94);
+      background: #3f3f46;
     }
 
-    .status {
-      margin-top: 12px;
-      text-align: center;
+    .reset-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #3f3f46;
+      background: transparent;
+      color: #a1a1aa;
       font-size: 0.9rem;
-      color: #cbd5e1;
-      min-height: 22px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      color: #f4f4f5;
+      border-color: #71717a;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <h1>🫧 電子泡泡紙</h1>
-      <div class="controls">
-        <button id="testSoundBtn" class="btn test-btn" type="button">測聲音</button>
-        <button id="resetBtn" class="btn reset-btn" type="button">換一整張</button>
-      </div>
-    </div>
-
-    <div id="sheet" class="sheet"></div>
-    <div id="status" class="status"></div>
-  </div>
+  <div id="count" class="count">0</div>
+  <button id="clickBtn" class="click-btn" type="button">點</button>
+  <button id="resetBtn" class="reset-btn" type="button">歸零</button>
 
   <script>
-    const TOTAL_BUBBLES = 48;
-    const sheet = document.getElementById("sheet");
-    const statusEl = document.getElementById("status");
-    const testSoundBtn = document.getElementById("testSoundBtn");
+    let count = 0;
+    const countEl = document.getElementById("count");
+    const clickBtn = document.getElementById("clickBtn");
     const resetBtn = document.getElementById("resetBtn");
 
-    let audioCtx = null;
-    let poppedCount = 0;
-
-    async function ensureAudioContext() {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return null;
-
-      if (!audioCtx) {
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === "suspended") {
-        await audioCtx.resume();
-      }
-      return audioCtx;
-    }
-
-    async function playPopSound() {
-      const ctx = await ensureAudioContext();
-      if (!ctx) return;
-
-      const now = ctx.currentTime;
-
-      // 1. 主體「啵」聲（頻率快速下滑）
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const startFreq = 520 + Math.random() * 180;
-
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(startFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(110, now + 0.11);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.75, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.14);
-
-      // 2. 短促氣流聲（增加塑膠膜破裂感）
-      const bufferSize = Math.floor(ctx.sampleRate * 0.06);
-      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
-      }
-
-      const noise = ctx.createBufferSource();
-      const filter = ctx.createBiquadFilter();
-      const noiseGain = ctx.createGain();
-
-      noise.buffer = noiseBuffer;
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(1800, now);
-
-      noiseGain.gain.setValueAtTime(0.35, now);
-      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-
-      noise.connect(filter);
-      filter.connect(noiseGain);
-      noiseGain.connect(ctx.destination);
-      noise.start(now);
-    }
-
-    function updateStatus() {
-      if (poppedCount === TOTAL_BUBBLES) {
-        statusEl.textContent = "全部戳完了！按「換一整張」繼續。";
-      } else {
-        statusEl.textContent = `已戳破 ${poppedCount} / ${TOTAL_BUBBLES} 顆`;
-      }
-    }
-
-    function createSheet() {
-      sheet.innerHTML = "";
-      poppedCount = 0;
-      updateStatus();
-
-      for (let i = 0; i < TOTAL_BUBBLES; i++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "bubble";
-        btn.setAttribute("aria-label", `泡泡 ${i + 1}`);
-
-        btn.addEventListener("pointerdown", () => {
-          if (btn.classList.contains("popped")) return;
-          btn.classList.add("popped");
-          poppedCount += 1;
-          playPopSound();
-          updateStatus();
-        });
-
-        sheet.appendChild(btn);
-      }
-    }
-
-    testSoundBtn.addEventListener("click", () => {
-      playPopSound();
+    clickBtn.addEventListener("click", () => {
+      count += 1;
+      countEl.textContent = count;
     });
 
-    resetBtn.addEventListener("click", createSheet);
-    createSheet();
+    resetBtn.addEventListener("click", () => {
+      count = 0;
+      countEl.textContent = count;
+    });
   </script>
 </body>
 </html>
