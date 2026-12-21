@@ -3,318 +3,257 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>色票卡產生器</title>
+  <title>雞舍下蛋機</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
     body {
       margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      box-sizing: border-box;
-      background: #141518;
-      color: #f4f4f5;
-      font-family: "Noto Sans TC", sans-serif;
-    }
-
-    .app {
       width: 100%;
-      max-width: 420px;
-      background: #1e2026;
-      border: 1px solid #323642;
-      border-radius: 16px;
-      padding: 22px;
-      box-sizing: border-box;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-    }
-
-    h1 {
-      margin: 0 0 16px;
-      font-size: 1.2rem;
-      letter-spacing: 0.03em;
-    }
-
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .color-input {
-      flex: 1;
-      padding: 11px 13px;
-      border-radius: 10px;
-      border: 1px solid #3f4452;
-      background: #141518;
-      color: #f4f4f5;
-      font-size: 1rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      outline: none;
-    }
-
-    .color-input:focus {
-      border-color: #60a5fa;
-    }
-
-    .picker {
-      width: 48px;
-      height: 44px;
-      padding: 0;
-      border: 1px solid #3f4452;
-      border-radius: 10px;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .error {
-      min-height: 20px;
-      font-size: 0.85rem;
-      color: #f87171;
-      margin-bottom: 12px;
-    }
-
-    .swatch-card {
-      border-radius: 14px;
+      height: 100%;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      margin-bottom: 16px;
+      background: #1b140f;
+      font-family: "Noto Sans TC", sans-serif;
+      user-select: none;
     }
 
-    .swatch-color {
-      height: 210px;
-      background: #38bdf8;
-      transition: background-color 0.15s ease;
+    .coop {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(251, 191, 36, 0.22), transparent 48%),
+        repeating-linear-gradient(
+          90deg,
+          #3b271a 0px,
+          #3b271a 54px,
+          #24170f 54px,
+          #24170f 58px
+        );
+      cursor: crosshair;
+      touch-action: manipulation;
     }
 
-    .swatch-meta {
-      padding: 14px 16px;
-      background: #16181d;
+    .coop::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 116px,
+        rgba(15, 10, 6, 0.45) 116px,
+        rgba(15, 10, 6, 0.45) 122px
+      );
+    }
+
+    .straw {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 76px;
+      pointer-events: none;
+      background:
+        linear-gradient(to top, rgba(20, 13, 7, 0.85), rgba(120, 83, 35, 0.25)),
+        repeating-linear-gradient(
+          -14deg,
+          #9a6b26 0px,
+          #9a6b26 6px,
+          #b88635 6px,
+          #b88635 11px,
+          #6e4a18 11px,
+          #6e4a18 16px
+        );
+      border-top: 2px solid rgba(253, 224, 71, 0.22);
+    }
+
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 30;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 12px;
-    }
-
-    .hex-text {
-      font-size: 1.15rem;
-      font-weight: 700;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    .rgb-text {
-      font-size: 0.85rem;
-      color: #a1a1aa;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      margin-top: 2px;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-    }
-
-    button {
-      flex: 1;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid #3f4452;
-      background: #272a33;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(24, 24, 27, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #f4f4f5;
-      font-size: 0.95rem;
-      font-weight: 600;
+      backdrop-filter: blur(6px);
+      cursor: default;
+    }
+
+    .hud-count {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .hud button {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #52525b;
+      background: #27272a;
+      color: #f4f4f5;
+      font-size: 0.85rem;
       cursor: pointer;
     }
 
-    button:hover {
-      background: #323642;
+    .hud button:hover {
+      background: #3f3f46;
     }
 
-    .download-btn {
-      border: none;
-      background: #38bdf8;
-      color: #09090b;
+    .egg {
+      position: absolute;
+      width: 28px;
+      height: 36px;
+      transform: translate(-50%, -50%) scale(0.2);
+      border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+      background: radial-gradient(circle at 35% 28%, #fffdf7, #f5e6c8 68%, #d6b885 100%);
+      box-shadow:
+        inset -3px -4px 7px rgba(146, 108, 56, 0.45),
+        0 6px 12px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 10;
+      animation: layEgg 0.32s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
     }
 
-    .download-btn:hover {
-      background: #7dd3fc;
+    @keyframes layEgg {
+      0% {
+        transform: translate(-50%, -70%) scale(0.25);
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    .hen {
+      position: absolute;
+      width: 92px;
+      height: 84px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      pointer-events: none;
+      transition: left 0.55s ease-in-out, top 0.55s ease-in-out;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
+    }
+
+    .hen.flip svg {
+      transform: scaleX(-1);
+    }
+
+    .hen.hop {
+      animation: henHop 0.28s ease;
+    }
+
+    @keyframes henHop {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -58%) scale(1.08, 0.92); }
+    }
+
+    .hen svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <h1>色票卡產生器</h1>
-
-    <div class="controls">
-      <input
-        id="codeInput"
-        class="color-input"
-        type="text"
-        value="#38BDF8"
-        placeholder="輸入 #FF6B6B、rgb(...) 或 hsl(...)"
-        autocomplete="off"
-      />
-      <input id="pickerInput" class="picker" type="color" value="#38bdf8" aria-label="選擇顏色" />
+  <main id="coop" class="coop">
+    <div class="hud">
+      <span id="eggCount" class="hud-count">0 顆</span>
+      <button id="toggleBtn" type="button">暫停</button>
+      <button id="clearBtn" type="button">清空</button>
     </div>
 
-    <div id="errorMsg" class="error"></div>
-
-    <div class="swatch-card">
-      <div id="swatchColor" class="swatch-color"></div>
-      <div class="swatch-meta">
-        <div>
-          <div id="hexLabel" class="hex-text">#38BDF8</div>
-          <div id="rgbLabel" class="rgb-text">rgb(56, 189, 248)</div>
-        </div>
-      </div>
+    <div id="hen" class="hen" aria-hidden="true">
+      <svg viewBox="0 0 120 108">
+        <path d="M18 54 Q4 34 16 24 Q24 38 30 46 Z" fill="#d97706" />
+        <ellipse cx="58" cy="62" rx="34" ry="26" fill="#fffbeb" stroke="#e7dec8" stroke-width="3" />
+        <path d="M36 58 Q56 48 72 64 Q54 78 36 68 Z" fill="#fde68a" />
+        <path d="M76 22 Q82 10 89 20 Q96 10 100 24 Q106 20 103 31 L76 33 Z" fill="#ef4444" />
+        <circle cx="86" cy="40" r="17" fill="#fffbeb" stroke="#e7dec8" stroke-width="3" />
+        <polygon points="101,39 115,44 101,50" fill="#f59e0b" />
+        <ellipse cx="98" cy="54" rx="5" ry="7" fill="#dc2626" />
+        <circle cx="91" cy="37" r="3" fill="#18181b" />
+        <line x1="48" y1="86" x2="48" y2="100" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+        <line x1="68" y1="86" x2="68" y2="100" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+      </svg>
     </div>
 
-    <div class="actions">
-      <button id="copyBtn" type="button">複製 HEX</button>
-      <button id="downloadBtn" class="download-btn" type="button">下載 PNG</button>
-    </div>
-  </div>
+    <div class="straw"></div>
+  </main>
 
   <script>
-    const codeInput = document.getElementById("codeInput");
-    const pickerInput = document.getElementById("pickerInput");
-    const errorMsg = document.getElementById("errorMsg");
-    const swatchColor = document.getElementById("swatchColor");
-    const hexLabel = document.getElementById("hexLabel");
-    const rgbLabel = document.getElementById("rgbLabel");
-    const copyBtn = document.getElementById("copyBtn");
-    const downloadBtn = document.getElementById("downloadBtn");
+    const coop = document.getElementById("coop");
+    const hen = document.getElementById("hen");
+    const eggCountEl = document.getElementById("eggCount");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const clearBtn = document.getElementById("clearBtn");
 
-    let currentRgb = { r: 56, g: 189, b: 248 };
+    let eggCount = 0;
+    let isRunning = true;
+    let currentX = window.innerWidth * 0.5;
+    let currentY = window.innerHeight * 0.5;
 
-    function toHex(n) {
-      return n.toString(16).padStart(2, "0").toUpperCase();
+    function spawnEgg(x, y) {
+      const egg = document.createElement("div");
+      egg.className = "egg";
+      egg.style.left = `${x}px`;
+      egg.style.top = `${y}px`;
+      coop.appendChild(egg);
+
+      eggCount += 1;
+      eggCountEl.textContent = `${eggCount} 顆`;
     }
 
-    function rgbToHex({ r, g, b }) {
-      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    function moveAndLay(targetX, targetY) {
+      const padX = 48;
+      const topPad = 68;
+      const bottomPad = 48;
+
+      const x = Math.max(padX, Math.min(window.innerWidth - padX, targetX));
+      const y = Math.max(topPad, Math.min(window.innerHeight - bottomPad, targetY));
+
+      hen.classList.toggle("flip", x < currentX);
+      hen.style.left = `${x}px`;
+      hen.style.top = `${y}px`;
+      currentX = x;
+      currentY = y;
+
+      setTimeout(() => {
+        hen.classList.remove("hop");
+        void hen.offsetWidth;
+        hen.classList.add("hop");
+        spawnEgg(x, y + 26);
+      }, 420);
     }
 
-    function parseColor(raw) {
-      let value = raw.trim();
-      if (!value) return null;
-
-      // 允許省略 # 的 3 位或 6 位 HEX
-      if (/^([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value)) {
-        value = "#" + value;
-      }
-
-      if (/^#[0-9a-fA-F]{3}$/.test(value)) {
-        const r = parseInt(value[1] + value[1], 16);
-        const g = parseInt(value[2] + value[2], 16);
-        const b = parseInt(value[3] + value[3], 16);
-        return { r, g, b };
-      }
-
-      if (/^#[0-9a-fA-F]{6}$/.test(value)) {
-        return {
-          r: parseInt(value.slice(1, 3), 16),
-          g: parseInt(value.slice(3, 5), 16),
-          b: parseInt(value.slice(5, 7), 16)
-        };
-      }
-
-      // 透過瀏覽器解析 rgb() / rgba() / hsl()
-      const probe = document.createElement("span");
-      probe.style.color = "";
-      probe.style.color = value;
-      if (!probe.style.color) return null;
-
-      document.body.appendChild(probe);
-      const computed = getComputedStyle(probe).color;
-      probe.remove();
-
-      const match = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-      if (!match) return null;
-
-      return {
-        r: Number(match[1]),
-        g: Number(match[2]),
-        b: Number(match[3])
-      };
+    function randomSpot() {
+      const x = 48 + Math.random() * Math.max(40, window.innerWidth - 96);
+      const y = 68 + Math.random() * Math.max(40, window.innerHeight - 116);
+      moveAndLay(x, y);
     }
 
-    function applyColor(rgb, syncText = false) {
-      currentRgb = rgb;
-      const hex = rgbToHex(rgb);
-      const rgbStr = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
-
-      swatchColor.style.backgroundColor = hex;
-      hexLabel.textContent = hex;
-      rgbLabel.textContent = rgbStr;
-      pickerInput.value = hex.toLowerCase();
-      errorMsg.textContent = "";
-
-      if (syncText) {
-        codeInput.value = hex;
-      }
-    }
-
-    codeInput.addEventListener("input", () => {
-      const parsed = parseColor(codeInput.value);
-      if (!parsed) {
-        errorMsg.textContent = "無法辨識的色碼，請試試 #FF6B6B 或 rgb(255, 107, 107)";
-        return;
-      }
-      applyColor(parsed, false);
+    coop.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      moveAndLay(e.clientX, e.clientY);
     });
 
-    pickerInput.addEventListener("input", () => {
-      const parsed = parseColor(pickerInput.value);
-      if (parsed) applyColor(parsed, true);
+    toggleBtn.addEventListener("click", () => {
+      isRunning = !isRunning;
+      toggleBtn.textContent = isRunning ? "暫停" : "繼續";
     });
 
-    copyBtn.addEventListener("click", async () => {
-      const hex = hexLabel.textContent;
-      try {
-        await navigator.clipboard.writeText(hex);
-        copyBtn.textContent = "已複製";
-        setTimeout(() => {
-          copyBtn.textContent = "複製 HEX";
-        }, 1200);
-      } catch {
-        errorMsg.textContent = "無法自動複製，請手動選取色碼";
-      }
-    });
-
-    downloadBtn.addEventListener("click", () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 800;
-      canvas.height = 960;
-      const ctx = canvas.getContext("2d");
-
-      const hex = rgbToHex(currentRgb);
-      const rgbStr = `RGB(${currentRgb.r}, ${currentRgb.g}, ${currentRgb.b})`;
-
-      // 卡片底色
-      ctx.fillStyle = "#16181d";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // 色塊區域
-      ctx.fillStyle = hex;
-      ctx.fillRect(48, 48, 704, 620);
-
-      // 文字資訊
-      ctx.fillStyle = "#f4f4f5";
-      ctx.font = "700 54px ui-monospace, Menlo, monospace";
-      ctx.fillText(hex, 52, 765);
-
-      ctx.fillStyle = "#a1a1aa";
-      ctx.font = "400 32px ui-monospace, Menlo, monospace";
-      ctx.fillText(rgbStr, 52, 830);
-
-      const link = document.createElement("a");
-      link.download = `swatch-${hex.slice(1).toLowerCase()}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    });
-
-    applyColor(currentRgb, false);
-  </script>
-</body>
-</html>
+    clearBtn.addEventListener("click", () => {
+      coop.querySelectorAll(".egg").forEach((el) => el.remove());
+      eggCount = 0;
+      eggCountEl.textContent = "0 
