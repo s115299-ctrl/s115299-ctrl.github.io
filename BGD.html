@@ -24,9 +24,27 @@
       position: relative;
       width: 100%;
       height: 100%;
-      background: #2e7d32;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(163, 230, 53, 0.16), transparent 60%),
+        linear-gradient(180deg, #43a047 0%, #2e7d32 68%, #256628 100%);
       cursor: crosshair;
       touch-action: manipulation;
+    }
+
+    .grass-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .tuft {
+      position: absolute;
+      width: 26px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      opacity: 0.45;
     }
 
     .hud {
@@ -39,7 +57,7 @@
       gap: 8px;
       padding: 8px 12px;
       border-radius: 12px;
-      background: rgba(20, 22, 25, 0.8);
+      background: rgba(20, 22, 25, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.16);
       color: #f4f4f5;
       cursor: default;
@@ -71,10 +89,10 @@
       height: 36px;
       transform: translate(-50%, -50%) scale(0.2);
       border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
-      background: radial-gradient(circle at 35% 28%, #fffdf7, #f5e6c8 68%, #d6b885 100%);
+      background: radial-gradient(circle at 35% 28%, #ffffff, #f8ecd2 68%, #d8bc8a 100%);
       box-shadow:
-        inset -3px -4px 7px rgba(146, 108, 56, 0.45),
-        0 6px 12px rgba(0, 0, 0, 0.3);
+        inset -3px -4px 7px rgba(146, 108, 56, 0.4),
+        0 6px 12px rgba(0, 0, 0, 0.28);
       pointer-events: none;
       z-index: 10;
       animation: layEgg 0.22s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
@@ -91,14 +109,14 @@
 
     .hen {
       position: absolute;
-      width: 84px;
-      height: 76px;
+      width: 92px;
+      height: 84px;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
       z-index: 20;
       pointer-events: none;
-      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.34));
     }
 
     .hen.flip svg {
@@ -114,6 +132,8 @@
 </head>
 <body>
   <main id="field" class="field">
+    <div id="grassLayer" class="grass-layer" aria-hidden="true"></div>
+
     <div class="hud">
       <span id="eggCount" class="hud-count">0 顆</span>
       <button id="clearBtn" type="button">清空</button>
@@ -121,22 +141,38 @@
 
     <div id="hen" class="hen" aria-hidden="true">
       <svg viewBox="0 0 120 108">
-        <path d="M18 54 Q4 34 16 24 Q24 38 30 46 Z" fill="#d97706" />
-        <ellipse cx="58" cy="62" rx="34" ry="26" fill="#fffbeb" stroke="#e7dec8" stroke-width="3" />
-        <path d="M36 58 Q56 48 72 64 Q54 78 36 68 Z" fill="#fde68a" />
-        <path d="M76 22 Q82 10 89 20 Q96 10 100 24 Q106 20 103 31 L76 33 Z" fill="#ef4444" />
-        <circle cx="86" cy="40" r="17" fill="#fffbeb" stroke="#e7dec8" stroke-width="3" />
-        <polygon points="101,39 115,44 101,50" fill="#f59e0b" />
-        <ellipse cx="98" cy="54" rx="5" ry="7" fill="#dc2626" />
-        <circle cx="91" cy="37" r="3" fill="#18181b" />
-        <line x1="48" y1="86" x2="48" y2="100" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
-        <line x1="68" y1="86" x2="68" y2="100" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
+        <!-- 圓滾滾尾羽 -->
+        <circle cx="20" cy="56" r="11" fill="#ea580c" />
+        <circle cx="26" cy="44" r="9" fill="#f97316" />
+        <!-- 暖橘身體 -->
+        <ellipse cx="58" cy="64" rx="36" ry="27" fill="#f59e0b" stroke="#b45309" stroke-width="3" />
+        <!-- 奶油肚肚 -->
+        <ellipse cx="64" cy="71" rx="20" ry="14" fill="#fef3c7" opacity="0.85" />
+        <!-- 可愛小翅膀 -->
+        <path d="M37 58 Q54 48 67 62 Q52 75 37 66 Z" fill="#ea580c" />
+        <!-- 雞冠 -->
+        <circle cx="82" cy="24" r="8" fill="#fb7185" />
+        <circle cx="93" cy="22" r="9" fill="#f43f5e" />
+        <circle cx="102" cy="28" r="7" fill="#fb7185" />
+        <!-- 圓臉 -->
+        <circle cx="88" cy="43" r="19" fill="#fbbf24" stroke="#b45309" stroke-width="3" />
+        <!-- 腮紅 -->
+        <ellipse cx="83" cy="50" rx="5.5" ry="3.5" fill="#fb7185" opacity="0.7" />
+        <!-- 喙 -->
+        <polygon points="104,43 116,47 104,52" fill="#f97316" />
+        <!-- 眼睛與高光 -->
+        <circle cx="94" cy="41" r="4.2" fill="#18181b" />
+        <circle cx="95.4" cy="39.5" r="1.5" fill="#ffffff" />
+        <!-- 腳 -->
+        <line x1="48" y1="89" x2="48" y2="102" stroke="#c2410c" stroke-width="4" stroke-linecap="round" />
+        <line x1="69" y1="89" x2="69" y2="102" stroke="#c2410c" stroke-width="4" stroke-linecap="round" />
       </svg>
     </div>
   </main>
 
   <script>
     const field = document.getElementById("field");
+    const grassLayer = document.getElementById("grassLayer");
     const hen = document.getElementById("hen");
     const eggCountEl = document.getElementById("eggCount");
     const clearBtn = document.getElementById("clearBtn");
@@ -144,6 +180,24 @@
     let eggCount = 0;
     let henX = window.innerWidth * 0.5;
     let henY = window.innerHeight * 0.5;
+
+    function buildGrass() {
+      grassLayer.innerHTML = "";
+      const count = Math.min(48, Math.floor((window.innerWidth * window.innerHeight) / 28000));
+      for (let i = 0; i < count; i++) {
+        const tuft = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        tuft.setAttribute("viewBox", "0 0 28 16");
+        tuft.classList.add("tuft");
+        tuft.style.left = `${6 + Math.random() * 88}%`;
+        tuft.style.top = `${12 + Math.random() * 80}%`;
+        tuft.innerHTML = `
+          <path d="M4 15 Q7 5 3 2" fill="none" stroke="#86efac" stroke-width="2" stroke-linecap="round"/>
+          <path d="M14 15 Q14 3 14 1" fill="none" stroke="#bbf7d0" stroke-width="2" stroke-linecap="round"/>
+          <path d="M24 15 Q21 6 25 3" fill="none" stroke="#86efac" stroke-width="2" stroke-linecap="round"/>
+        `;
+        grassLayer.appendChild(tuft);
+      }
+    }
 
     function spawnEgg(x, y) {
       const egg = document.createElement("div");
@@ -176,6 +230,9 @@
       eggCount = 0;
       eggCountEl.textContent = "0 顆";
     });
+
+    window.addEventListener("resize", buildGrass);
+    buildGrass();
   </script>
 </body>
 </html>
