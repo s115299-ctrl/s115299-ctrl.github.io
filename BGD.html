@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>點擊器</title>
+  <title>木魚</title>
   <style>
     body {
       margin: 0;
@@ -19,6 +19,13 @@
       user-select: none;
     }
 
+    .stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
     .count {
       font-size: 4rem;
       font-weight: 700;
@@ -26,26 +33,58 @@
       letter-spacing: 0.04em;
     }
 
-    .click-btn {
-      width: 200px;
-      height: 200px;
-      border-radius: 50%;
-      border: 2px solid #3f3f46;
-      background: #27272a;
-      color: #f4f4f5;
-      font-size: 1.25rem;
+    .plus {
+      position: absolute;
+      top: -28px;
+      right: -36px;
+      font-size: 1.1rem;
+      color: #fbbf24;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: none;
+    }
+
+    .plus.show {
+      animation: floatUp 0.55s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(6px);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-22px);
+      }
+    }
+
+    .fish-btn {
+      width: 210px;
+      height: 170px;
+      padding: 0;
+      border: none;
+      background: transparent;
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.12s ease;
+      transition: transform 0.08s ease, filter 0.12s ease;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .click-btn:hover {
-      background: #323238;
+    .fish-btn:hover {
+      filter: brightness(1.08);
     }
 
-    .click-btn:active {
-      transform: scale(0.94);
-      background: #3f3f46;
+    .fish-btn:active,
+    .fish-btn.hit {
+      transform: scale(0.92);
+    }
+
+    .fish-btn svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.45));
     }
 
     .reset-btn {
@@ -65,19 +104,113 @@
   </style>
 </head>
 <body>
-  <div id="count" class="count">0</div>
-  <button id="clickBtn" class="click-btn" type="button">點</button>
+  <div class="stage">
+    <div id="count" class="count">0</div>
+    <div id="plus" class="plus">+1</div>
+  </div>
+
+  <button id="fishBtn" class="fish-btn" type="button" aria-label="敲木魚">
+    <svg viewBox="0 0 220 176" aria-hidden="true">
+      <path
+        d="M36 96 C36 42, 86 20, 134 26 C174 31, 198 62, 194 98 C190 134, 152 154, 102 150 C62 147, 36 128, 36 96 Z"
+        fill="#7c4a21"
+        stroke="#a1622f"
+        stroke-width="4"
+      />
+      <path
+        d="M54 96 C62 72, 104 66, 136 82 C154 91, 160 106, 146 116 C124 128, 72 124, 54 96 Z"
+        fill="#2a190d"
+      />
+      <circle cx="158" cy="70" r="7" fill="#2a190d" />
+      <path
+        d="M118 42 C142 42, 164 54, 174 74"
+        fill="none"
+        stroke="#b4763d"
+        stroke-width="5"
+        stroke-linecap="round"
+        opacity="0.65"
+      />
+    </svg>
+  </button>
+
   <button id="resetBtn" class="reset-btn" type="button">歸零</button>
 
   <script>
     let count = 0;
+    let audioCtx = null;
+
     const countEl = document.getElementById("count");
-    const clickBtn = document.getElementById("clickBtn");
+    const plusEl = document.getElementById("plus");
+    const fishBtn = document.getElementById("fishBtn");
     const resetBtn = document.getElementById("resetBtn");
 
-    clickBtn.addEventListener("click", () => {
+    async function ensureAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        await audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    async function playWoodSound() {
+      const ctx = await ensureAudio();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+
+      // 木魚主共鳴音
+      const oscMain = ctx.createOscillator();
+      const gainMain = ctx.createGain();
+      oscMain.type = "triangle";
+      oscMain.frequency.setValueAtTime(440, now);
+      oscMain.frequency.exponentialRampToValueAtTime(295, now + 0.14);
+
+      gainMain.gain.setValueAtTime(0.001, now);
+      gainMain.gain.linearRampToValueAtTime(0.85, now + 0.008);
+      gainMain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      oscMain.connect(gainMain);
+      gainMain.connect(ctx.destination);
+      oscMain.start(now);
+      oscMain.stop(now + 0.24);
+
+      // 木頭泛音
+      const oscOver = ctx.createOscillator();
+      const gainOver = ctx.createGain();
+      oscOver.type = "sine";
+      oscOver.frequency.setValueAtTime(860, now);
+      oscOver.frequency.exponentialRampToValueAtTime(620, now + 0.07);
+
+      gainOver.gain.setValueAtTime(0.001, now);
+      gainOver.gain.linearRampToValueAtTime(0.32, now + 0.005);
+      gainOver.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      oscOver.connect(gainOver);
+      gainOver.connect(ctx.destination);
+      oscOver.start(now);
+      oscOver.stop(now + 0.1);
+    }
+
+    function triggerPlus() {
+      plusEl.classList.remove("show");
+      void plusEl.offsetWidth;
+      plusEl.classList.add("show");
+    }
+
+    fishBtn.addEventListener("pointerdown", () => {
       count += 1;
       countEl.textContent = count;
+      triggerPlus();
+      fishBtn.classList.add("hit");
+      playWoodSound();
+    });
+
+    window.addEventListener("pointerup", () => {
+      fishBtn.classList.remove("hit");
     });
 
     resetBtn.addEventListener("click", () => {
