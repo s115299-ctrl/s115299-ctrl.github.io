@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>泡泡紙</title>
+  <title>電子泡泡紙</title>
   <style>
     body {
       font-family: "Noto Sans TC", sans-serif;
@@ -32,6 +32,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 14px;
     }
 
@@ -40,14 +41,32 @@
       font-size: 1.2rem;
     }
 
-    .reset-btn {
-      padding: 8px 14px;
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 12px;
       border: none;
       border-radius: 10px;
-      background: #38bdf8;
-      color: #09090b;
       font-weight: bold;
       cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .test-btn {
+      background: #3f3f46;
+      color: #f4f4f5;
+    }
+
+    .test-btn:hover {
+      background: #52525b;
+    }
+
+    .reset-btn {
+      background: #38bdf8;
+      color: #09090b;
     }
 
     .reset-btn:hover {
@@ -99,8 +118,11 @@
 <body>
   <div class="wrap">
     <div class="top">
-      <h1>🫧 泡泡紙</h1>
-      <button id="resetBtn" class="reset-btn" type="button">換一整張</button>
+      <h1>🫧 電子泡泡紙</h1>
+      <div class="controls">
+        <button id="testSoundBtn" class="btn test-btn" type="button">測聲音</button>
+        <button id="resetBtn" class="btn reset-btn" type="button">換一整張</button>
+      </div>
     </div>
 
     <div id="sheet" class="sheet"></div>
@@ -111,41 +133,72 @@
     const TOTAL_BUBBLES = 48;
     const sheet = document.getElementById("sheet");
     const statusEl = document.getElementById("status");
+    const testSoundBtn = document.getElementById("testSoundBtn");
     const resetBtn = document.getElementById("resetBtn");
 
     let audioCtx = null;
     let poppedCount = 0;
 
-    function playPopSound() {
+    async function ensureAudioContext() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
+      if (!AudioContextClass) return null;
 
       if (!audioCtx) {
         audioCtx = new AudioContextClass();
       }
       if (audioCtx.state === "suspended") {
-        audioCtx.resume();
+        await audioCtx.resume();
       }
+      return audioCtx;
+    }
 
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+    async function playPopSound() {
+      const ctx = await ensureAudioContext();
+      if (!ctx) return;
 
-      // 稍微隨機化音高，聽起來比較像真實泡泡紙
-      const startFreq = 420 + Math.random() * 140;
-      osc.type = "sine";
+      const now = ctx.currentTime;
+
+      // 1. 主體「啵」聲（頻率快速下滑）
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const startFreq = 520 + Math.random() * 180;
+
+      osc.type = "triangle";
       osc.frequency.setValueAtTime(startFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(95, now + 0.065);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.11);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.28, now + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      gain.gain.linearRampToValueAtTime(0.75, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
 
       osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
+      gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.08);
+      osc.stop(now + 0.14);
+
+      // 2. 短促氣流聲（增加塑膠膜破裂感）
+      const bufferSize = Math.floor(ctx.sampleRate * 0.06);
+      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+      }
+
+      const noise = ctx.createBufferSource();
+      const filter = ctx.createBiquadFilter();
+      const noiseGain = ctx.createGain();
+
+      noise.buffer = noiseBuffer;
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1800, now);
+
+      noiseGain.gain.setValueAtTime(0.35, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start(now);
     }
 
     function updateStatus() {
@@ -167,7 +220,7 @@
         btn.className = "bubble";
         btn.setAttribute("aria-label", `泡泡 ${i + 1}`);
 
-        btn.addEventListener("click", () => {
+        btn.addEventListener("pointerdown", () => {
           if (btn.classList.contains("popped")) return;
           btn.classList.add("popped");
           poppedCount += 1;
@@ -178,6 +231,10 @@
         sheet.appendChild(btn);
       }
     }
+
+    testSoundBtn.addEventListener("click", () => {
+      playPopSound();
+    });
 
     resetBtn.addEventListener("click", createSheet);
     createSheet();
