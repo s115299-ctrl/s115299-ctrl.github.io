@@ -161,38 +161,65 @@
       if (!ctx) return;
 
       const now = ctx.currentTime;
+      const jitter = (Math.random() - 0.5) * 28;
 
-      // 木魚主共鳴音
+      // 1. 「ㄎㄧㄚ」脆響：高頻帶通噪音 + 快速收尾
+      const clickLen = Math.floor(ctx.sampleRate * 0.032);
+      const clickBuf = ctx.createBuffer(1, clickLen, ctx.sampleRate);
+      const clickData = clickBuf.getChannelData(0);
+      for (let i = 0; i < clickLen; i++) {
+        const env = Math.pow(1 - i / clickLen, 3.2);
+        clickData[i] = (Math.random() * 2 - 1) * env;
+      }
+
+      const clickSrc = ctx.createBufferSource();
+      const clickFilter = ctx.createBiquadFilter();
+      const clickGain = ctx.createGain();
+      clickSrc.buffer = clickBuf;
+      clickFilter.type = "bandpass";
+      clickFilter.frequency.setValueAtTime(2600 + jitter * 8, now);
+      clickFilter.Q.setValueAtTime(3.2, now);
+      clickGain.gain.setValueAtTime(0.95, now);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+
+      clickSrc.connect(clickFilter);
+      clickFilter.connect(clickGain);
+      clickGain.connect(ctx.destination);
+      clickSrc.start(now);
+
+      // 2. 木魚空心主音：偏高、短尾、略帶 pitch 咬合
       const oscMain = ctx.createOscillator();
       const gainMain = ctx.createGain();
+      const baseFreq = 595 + jitter;
       oscMain.type = "triangle";
-      oscMain.frequency.setValueAtTime(440, now);
-      oscMain.frequency.exponentialRampToValueAtTime(295, now + 0.14);
+      oscMain.frequency.setValueAtTime(baseFreq * 1.12, now);
+      oscMain.frequency.exponentialRampToValueAtTime(baseFreq * 0.86, now + 0.045);
+      oscMain.frequency.exponentialRampToValueAtTime(baseFreq * 0.78, now + 0.14);
 
       gainMain.gain.setValueAtTime(0.001, now);
-      gainMain.gain.linearRampToValueAtTime(0.85, now + 0.008);
-      gainMain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      gainMain.gain.linearRampToValueAtTime(0.85, now + 0.003);
+      gainMain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
 
       oscMain.connect(gainMain);
       gainMain.connect(ctx.destination);
       oscMain.start(now);
-      oscMain.stop(now + 0.24);
+      oscMain.stop(now + 0.16);
 
-      // 木頭泛音
-      const oscOver = ctx.createOscillator();
-      const gainOver = ctx.createGain();
-      oscOver.type = "sine";
-      oscOver.frequency.setValueAtTime(860, now);
-      oscOver.frequency.exponentialRampToValueAtTime(620, now + 0.07);
+      // 3. 硬木泛音：做出「ㄎ」的清脆邊緣
+      const oscRing = ctx.createOscillator();
+      const gainRing = ctx.createGain();
+      oscRing.type = "sine";
+      oscRing.frequency.setValueAtTime(1240 + jitter * 2, now);
+      oscRing.frequency.exponentialRampToValueAtTime(980 + jitter, now + 0.055);
 
-      gainOver.gain.setValueAtTime(0.001, now);
-      gainOver.gain.linearRampToValueAtTime(0.32, now + 0.005);
-      gainOver.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      gainRing.gain.setValueAtTime(0.001, now);
+      gainRing.gain.linearRampToValueAtTime(0.42, now + 0.002);
+      gainRing.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
 
-      oscOver.connect(gainOver);
-      gainOver.connect(ctx.destination);
-      oscOver.start(now);
-      oscOver.stop(now + 0.1);
+      oscRing.connect(gainRing);
+      gainRing.connect(ctx.destination);
+      oscRing.start(now);
+      oscRing.stop(now + 0.07);
     }
 
     function triggerPlus() {
