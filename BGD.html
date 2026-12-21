@@ -31,8 +31,10 @@
       touch-action: manipulation;
     }
 
-    .field.bg-meadow {
-      background: linear-gradient(180deg, #86efac 0%, #4ade80 55%, #22c55e 100%);
+    .field.bg-olive {
+      background:
+        radial-gradient(circle at 50% 30%, rgba(190, 242, 100, 0.1), transparent 58%),
+        linear-gradient(180deg, #4b6b3a 0%, #365229 65%, #263b1d 100%);
     }
 
     .field.bg-barn {
@@ -64,10 +66,7 @@
 
     .tuft {
       position: absolute;
-      width: 26px;
-      height: 14px;
       transform: translate(-50%, -50%);
-      opacity: 0.45;
     }
 
     .hud {
@@ -187,26 +186,37 @@
     const bgBtn = document.getElementById("bgBtn");
     const clearBtn = document.getElementById("clearBtn");
 
-    const BACKGROUNDS = ["", "bg-meadow", "bg-barn", "bg-dark-turf"];
+    const BACKGROUNDS = [
+      { cls: "", stroke: "#86efac", tip: "#bbf7d0", opacity: 0.45 },
+      { cls: "bg-olive", stroke: "#a3e635", tip: "#d9f99d", opacity: 0.34 },
+      { cls: "bg-barn", stroke: "#86efac", tip: "#bbf7d0", opacity: 0 },
+      { cls: "bg-dark-turf", stroke: "#4ade80", tip: "#86efac", opacity: 0.32 }
+    ];
     let currentBgIndex = 0;
 
     let eggCount = 0;
     let henX = window.innerWidth * 0.5;
     let henY = window.innerHeight * 0.5;
 
-    function buildGrass() {
+    function buildGrass(bgConfig = BACKGROUNDS[currentBgIndex]) {
       grassLayer.innerHTML = "";
-      const count = Math.min(48, Math.floor((window.innerWidth * window.innerHeight) / 28000));
+      if (!bgConfig || bgConfig.opacity <= 0) return;
+
+      const count = Math.min(56, Math.floor((window.innerWidth * window.innerHeight) / 24000));
       for (let i = 0; i < count; i++) {
+        const scale = 0.8 + Math.random() * 0.65;
         const tuft = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         tuft.setAttribute("viewBox", "0 0 28 16");
         tuft.classList.add("tuft");
-        tuft.style.left = `${6 + Math.random() * 88}%`;
-        tuft.style.top = `${12 + Math.random() * 80}%`;
+        tuft.style.width = `${26 * scale}px`;
+        tuft.style.height = `${14 * scale}px`;
+        tuft.style.left = `${4 + Math.random() * 92}%`;
+        tuft.style.top = `${10 + Math.random() * 84}%`;
+        tuft.style.opacity = String(bgConfig.opacity * (0.7 + Math.random() * 0.5));
         tuft.innerHTML = `
-          <path d="M4 15 Q7 5 3 2" fill="none" stroke="#86efac" stroke-width="2" stroke-linecap="round"/>
-          <path d="M14 15 Q14 3 14 1" fill="none" stroke="#bbf7d0" stroke-width="2" stroke-linecap="round"/>
-          <path d="M24 15 Q21 6 25 3" fill="none" stroke="#86efac" stroke-width="2" stroke-linecap="round"/>
+          <path d="M4 15 Q7 5 3 2" fill="none" stroke="${bgConfig.stroke}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M14 15 Q14 3 14 1" fill="none" stroke="${bgConfig.tip}" stroke-width="2" stroke-linecap="round"/>
+          <path d="M24 15 Q21 6 25 3" fill="none" stroke="${bgConfig.stroke}" stroke-width="2" stroke-linecap="round"/>
         `;
         grassLayer.appendChild(tuft);
       }
@@ -215,12 +225,15 @@
     function applyNextBackground() {
       currentBgIndex = (currentBgIndex + 1) % BACKGROUNDS.length;
 
-      BACKGROUNDS.forEach((cls) => {
-        if (cls) field.classList.remove(cls);
+      BACKGROUNDS.forEach((bg) => {
+        if (bg.cls) field.classList.remove(bg.cls);
       });
-      if (BACKGROUNDS[currentBgIndex]) {
-        field.classList.add(BACKGROUNDS[currentBgIndex]);
+
+      const nextBg = BACKGROUNDS[currentBgIndex];
+      if (nextBg.cls) {
+        field.classList.add(nextBg.cls);
       }
+      buildGrass(nextBg);
     }
 
     function spawnEgg(x, y) {
@@ -257,7 +270,7 @@
       eggCountEl.textContent = "0 顆";
     });
 
-    window.addEventListener("resize", buildGrass);
+    window.addEventListener("resize", () => buildGrass());
     buildGrass();
   </script>
 </body>
