@@ -31,12 +31,35 @@
       touch-action: manipulation;
     }
 
+    .field.bg-meadow {
+      background: linear-gradient(180deg, #86efac 0%, #4ade80 55%, #22c55e 100%);
+    }
+
+    .field.bg-barn {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #5c4028 0px,
+          #5c4028 60px,
+          #47301d 60px,
+          #47301d 64px
+        );
+    }
+
+    .field.bg-dark-turf {
+      background: linear-gradient(180deg, #1b5e20 0%, #14532d 100%);
+    }
+
     .grass-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
       z-index: 1;
+    }
+
+    .field.bg-barn .grass-layer {
+      display: none;
     }
 
     .tuft {
@@ -136,6 +159,7 @@
 
     <div class="hud">
       <span id="eggCount" class="hud-count">0 顆</span>
+      <button id="bgBtn" type="button">換背景</button>
       <button id="clearBtn" type="button">清空</button>
     </div>
 
@@ -160,7 +184,11 @@
     const grassLayer = document.getElementById("grassLayer");
     const hen = document.getElementById("hen");
     const eggCountEl = document.getElementById("eggCount");
+    const bgBtn = document.getElementById("bgBtn");
     const clearBtn = document.getElementById("clearBtn");
+
+    const BACKGROUNDS = ["", "bg-meadow", "bg-barn", "bg-dark-turf"];
+    let currentBgIndex = 0;
 
     let eggCount = 0;
     let henX = window.innerWidth * 0.5;
@@ -181,6 +209,17 @@
           <path d="M24 15 Q21 6 25 3" fill="none" stroke="#86efac" stroke-width="2" stroke-linecap="round"/>
         `;
         grassLayer.appendChild(tuft);
+      }
+    }
+
+    function applyNextBackground() {
+      currentBgIndex = (currentBgIndex + 1) % BACKGROUNDS.length;
+
+      BACKGROUNDS.forEach((cls) => {
+        if (cls) field.classList.remove(cls);
+      });
+      if (BACKGROUNDS[currentBgIndex]) {
+        field.classList.add(BACKGROUNDS[currentBgIndex]);
       }
     }
 
@@ -209,6 +248,8 @@
 
       spawnEgg(x, y);
     });
+
+    bgBtn.addEventListener("click", applyNextBackground);
 
     clearBtn.addEventListener("click", () => {
       field.querySelectorAll(".egg").forEach((el) => el.remove());
