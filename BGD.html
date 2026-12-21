@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>點哪裡下蛋</title>
+  <title>母雞下蛋</title>
   <style>
     * {
       box-sizing: border-box;
@@ -77,7 +77,7 @@
         0 6px 12px rgba(0, 0, 0, 0.3);
       pointer-events: none;
       z-index: 10;
-      animation: layEgg 0.25s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+      animation: layEgg 0.22s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
     }
 
     @keyframes layEgg {
@@ -98,7 +98,6 @@
       transform: translate(-50%, -50%);
       z-index: 20;
       pointer-events: none;
-      transition: left 0.35s ease-out, top 0.35s ease-out;
       filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
     }
 
@@ -163,13 +162,13 @@
       const x = e.clientX;
       const y = e.clientY;
 
-      spawnEgg(x, y);
-
       hen.classList.toggle("flip", x < henX);
       hen.style.left = `${x}px`;
       hen.style.top = `${y - 26}px`;
       henX = x;
       henY = y - 26;
+
+      spawnEgg(x, y);
     });
 
     clearBtn.addEventListener("click", () => {
