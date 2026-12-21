@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>雞舍下蛋機</title>
+  <title>點哪裡下蛋</title>
   <style>
     * {
       box-sizing: border-box;
@@ -15,61 +15,18 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #1b140f;
+      background: #2e7d32;
       font-family: "Noto Sans TC", sans-serif;
       user-select: none;
     }
 
-    .coop {
+    .field {
       position: relative;
       width: 100%;
       height: 100%;
-      background:
-        radial-gradient(circle at 50% 18%, rgba(251, 191, 36, 0.22), transparent 48%),
-        repeating-linear-gradient(
-          90deg,
-          #3b271a 0px,
-          #3b271a 54px,
-          #24170f 54px,
-          #24170f 58px
-        );
+      background: #2e7d32;
       cursor: crosshair;
       touch-action: manipulation;
-    }
-
-    .coop::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        180deg,
-        transparent 0px,
-        transparent 116px,
-        rgba(15, 10, 6, 0.45) 116px,
-        rgba(15, 10, 6, 0.45) 122px
-      );
-    }
-
-    .straw {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 76px;
-      pointer-events: none;
-      background:
-        linear-gradient(to top, rgba(20, 13, 7, 0.85), rgba(120, 83, 35, 0.25)),
-        repeating-linear-gradient(
-          -14deg,
-          #9a6b26 0px,
-          #9a6b26 6px,
-          #b88635 6px,
-          #b88635 11px,
-          #6e4a18 11px,
-          #6e4a18 16px
-        );
-      border-top: 2px solid rgba(253, 224, 71, 0.22);
     }
 
     .hud {
@@ -82,10 +39,9 @@
       gap: 8px;
       padding: 8px 12px;
       border-radius: 12px;
-      background: rgba(24, 24, 27, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(20, 22, 25, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: #f4f4f5;
-      backdrop-filter: blur(6px);
       cursor: default;
     }
 
@@ -118,10 +74,10 @@
       background: radial-gradient(circle at 35% 28%, #fffdf7, #f5e6c8 68%, #d6b885 100%);
       box-shadow:
         inset -3px -4px 7px rgba(146, 108, 56, 0.45),
-        0 6px 12px rgba(0, 0, 0, 0.45);
+        0 6px 12px rgba(0, 0, 0, 0.3);
       pointer-events: none;
       z-index: 10;
-      animation: layEgg 0.32s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+      animation: layEgg 0.25s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
     }
 
     @keyframes layEgg {
@@ -135,28 +91,19 @@
 
     .hen {
       position: absolute;
-      width: 92px;
-      height: 84px;
+      width: 84px;
+      height: 76px;
       left: 50%;
       top: 50%;
       transform: translate(-50%, -50%);
       z-index: 20;
       pointer-events: none;
-      transition: left 0.55s ease-in-out, top 0.55s ease-in-out;
-      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
+      transition: left 0.35s ease-out, top 0.35s ease-out;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
     }
 
     .hen.flip svg {
       transform: scaleX(-1);
-    }
-
-    .hen.hop {
-      animation: henHop 0.28s ease;
-    }
-
-    @keyframes henHop {
-      0%, 100% { transform: translate(-50%, -50%) scale(1); }
-      50% { transform: translate(-50%, -58%) scale(1.08, 0.92); }
     }
 
     .hen svg {
@@ -167,10 +114,9 @@
   </style>
 </head>
 <body>
-  <main id="coop" class="coop">
+  <main id="field" class="field">
     <div class="hud">
       <span id="eggCount" class="hud-count">0 顆</span>
-      <button id="toggleBtn" type="button">暫停</button>
       <button id="clearBtn" type="button">清空</button>
     </div>
 
@@ -188,72 +134,49 @@
         <line x1="68" y1="86" x2="68" y2="100" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />
       </svg>
     </div>
-
-    <div class="straw"></div>
   </main>
 
   <script>
-    const coop = document.getElementById("coop");
+    const field = document.getElementById("field");
     const hen = document.getElementById("hen");
     const eggCountEl = document.getElementById("eggCount");
-    const toggleBtn = document.getElementById("toggleBtn");
     const clearBtn = document.getElementById("clearBtn");
 
     let eggCount = 0;
-    let isRunning = true;
-    let currentX = window.innerWidth * 0.5;
-    let currentY = window.innerHeight * 0.5;
+    let henX = window.innerWidth * 0.5;
+    let henY = window.innerHeight * 0.5;
 
     function spawnEgg(x, y) {
       const egg = document.createElement("div");
       egg.className = "egg";
       egg.style.left = `${x}px`;
       egg.style.top = `${y}px`;
-      coop.appendChild(egg);
+      field.appendChild(egg);
 
       eggCount += 1;
       eggCountEl.textContent = `${eggCount} 顆`;
     }
 
-    function moveAndLay(targetX, targetY) {
-      const padX = 48;
-      const topPad = 68;
-      const bottomPad = 48;
-
-      const x = Math.max(padX, Math.min(window.innerWidth - padX, targetX));
-      const y = Math.max(topPad, Math.min(window.innerHeight - bottomPad, targetY));
-
-      hen.classList.toggle("flip", x < currentX);
-      hen.style.left = `${x}px`;
-      hen.style.top = `${y}px`;
-      currentX = x;
-      currentY = y;
-
-      setTimeout(() => {
-        hen.classList.remove("hop");
-        void hen.offsetWidth;
-        hen.classList.add("hop");
-        spawnEgg(x, y + 26);
-      }, 420);
-    }
-
-    function randomSpot() {
-      const x = 48 + Math.random() * Math.max(40, window.innerWidth - 96);
-      const y = 68 + Math.random() * Math.max(40, window.innerHeight - 116);
-      moveAndLay(x, y);
-    }
-
-    coop.addEventListener("pointerdown", (e) => {
+    field.addEventListener("pointerdown", (e) => {
       if (e.target.closest("button")) return;
-      moveAndLay(e.clientX, e.clientY);
-    });
 
-    toggleBtn.addEventListener("click", () => {
-      isRunning = !isRunning;
-      toggleBtn.textContent = isRunning ? "暫停" : "繼續";
+      const x = e.clientX;
+      const y = e.clientY;
+
+      spawnEgg(x, y);
+
+      hen.classList.toggle("flip", x < henX);
+      hen.style.left = `${x}px`;
+      hen.style.top = `${y - 26}px`;
+      henX = x;
+      henY = y - 26;
     });
 
     clearBtn.addEventListener("click", () => {
-      coop.querySelectorAll(".egg").forEach((el) => el.remove());
+      field.querySelectorAll(".egg").forEach((el) => el.remove());
       eggCount = 0;
-      eggCountEl.textContent = "0 
+      eggCountEl.textContent = "0 顆";
+    });
+  </script>
+</body>
+</html>
